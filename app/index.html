@@ -1,21 +1,20 @@
 <!doctype html>
-<!-- mooboard.co/app + goes to the app beta on TestFlight for now (the App Store later) + the button is there if the redirect is blocked -->
+<!-- mooboard.co/app + pick iOS or Android + iOS is the TestFlight beta and Android is Play's internal test, for its testers, until the store pages are public -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="refresh" content="0; url=https://testflight.apple.com/join/SRTUUbSK">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#E9FBF7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1A22" media="(prefers-color-scheme: dark)">
 <title>The mooboard app | mooboard</title>
-<meta name="description" content="Get the mooboard app for iPhone.">
+<meta name="description" content="Get the mooboard app for iOS and Android.">
 <link rel="canonical" href="https://mooboard.co/app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="mooboard">
 <meta property="og:title" content="The mooboard app">
-<meta property="og:description" content="Get the mooboard app for iPhone.">
+<meta property="og:description" content="Get the mooboard app for iOS and Android.">
 <meta property="og:url" content="https://mooboard.co/app/">
 <meta property="og:image" content="https://mooboard.co/og.png">
 <meta property="og:image:width" content="1200">
@@ -25,7 +24,6 @@
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
-<script>location.replace('https://testflight.apple.com/join/SRTUUbSK')</script>
 <style>
 @font-face{font-family:'Nunito';font-style:normal;font-weight:400 900;font-display:swap;src:url(/fonts/nunito.woff2) format('woff2')}
 :root{color-scheme:light dark;--bg:#E9FBF7;--ink:#0E1A22}
@@ -33,13 +31,20 @@
 html{background:var(--bg)}
 body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:32px 20px;box-sizing:border-box;background:var(--bg);color:var(--ink);text-align:center;font:600 17px/1.5 'Nunito',system-ui,sans-serif}
 .cow{display:block;width:112px;height:auto;margin:0 auto 24px}
-.go{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;border-radius:999px;background:#77EDD7;color:#0E1A22;font-weight:800;text-decoration:none}
+h1{margin:0 0 24px;font-size:26px;font-weight:800;line-height:1.25}
+.pick{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.go{display:inline-flex;min-width:140px;box-sizing:border-box;align-items:center;justify-content:center;min-height:48px;padding:0 26px;border-radius:999px;background:#77EDD7;color:#0E1A22;font-weight:800;text-decoration:none}
+.go:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 </style>
 </head>
 <body>
 <main>
   <img class="cow" src="/brand/mark-teal.svg" alt="">
-  <a class="go" href="https://testflight.apple.com/join/SRTUUbSK">Get the mooboard app</a>
+  <h1>Get the mooboard app</h1>
+  <div class="pick">
+    <a class="go" href="https://testflight.apple.com/join/SRTUUbSK">iOS</a>
+    <a class="go" href="https://play.google.com/apps/internaltest/4701668263928244542">Android</a>
+  </div>
 </main>
 </body>
 </html>
