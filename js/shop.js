@@ -2,29 +2,59 @@
 (function () {
   'use strict';
 
-  // the Stripe Payment Link for the $1 reservation. Empty until it exists: the buttons then point at the waitlist
+  // the Stripe Payment Link for the $1 VIP pass
   var RESERVE_URL = 'https://buy.stripe.com/6oUfZhapo0010kzd3B0ZW00';
-  // reservations close at 11:59 pm ET on December 15, 2026 (EST is UTC-5)
+  // VIP passes close at 11:59 pm ET on December 15, 2026 (EST is UTC-5)
   var CLOSE = Date.parse('2026-12-16T04:59:59Z');
+  // the Stripe Payment Link for the $15 reservation. Empty means waitlist
+  var RESERVE15_URL = '';
+  // reservations close at 11:59 pm ET on January 31, 2027
+  var RES_CLOSE = Date.parse('2027-02-01T04:59:59Z');
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var q = new URLSearchParams(location.search);
 
-  var closed = Date.now() > CLOSE;
-  document.documentElement.classList.toggle('closed', closed);
+  // local testing only: ?now=2026-12-20 fakes the date, ?r15=1 fakes the link
+  var now = Date.now();
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    if (q.get('now') && !isNaN(Date.parse(q.get('now')))) now = Date.parse(q.get('now'));
+    if (q.get('r15') && !RESERVE15_URL) RESERVE15_URL = '#r15-test';
+  }
 
-  // the reserve buttons: the Payment Link while it's open, the waitlist before it exists or after it closes
+  // vip: passes on sale. res: $15 reservations on sale. shut: neither, so the waitlist
+  var vip = now <= CLOSE, res = !vip && now <= RES_CLOSE && !!RESERVE15_URL, shut = !vip && !res;
+  document.documentElement.classList.toggle('closed', !vip);
+  document.documentElement.classList.toggle('res', res);
+
+  // the reserve buttons: the live Payment Link, else the waitlist
   $$('[data-reserve]').forEach(function (a) {
-    if (closed) { a.textContent = 'Join the waitlist'; a.href = a.getAttribute('data-wait') || '../#waitlist'; a.classList.add('ghost'); return; }
-    if (RESERVE_URL) { a.href = RESERVE_URL; a.rel = 'noopener'; }
-    else { a.textContent = 'Join the waitlist'; a.href = a.getAttribute('data-wait') || '../#waitlist'; }
+    if (vip && RESERVE_URL) { a.href = RESERVE_URL; a.rel = 'noopener'; return; }
+    if (res) { a.textContent = 'Reserve for $15'; a.href = RESERVE15_URL; a.rel = 'noopener'; return; }
+    a.textContent = 'Join the waitlist'; a.href = a.getAttribute('data-wait') || '../#waitlist';
+    if (!vip) a.classList.add('ghost');
   });
-  $$('[data-open]').forEach(function (el) { el.hidden = closed; });
-  $$('[data-shut]').forEach(function (el) { el.hidden = !closed; });
+  $$('[data-open]').forEach(function (el) { el.hidden = !vip; });
+  $$('[data-after]').forEach(function (el) { el.hidden = vip; });
+  $$('[data-res]').forEach(function (el) { el.hidden = !res; });
+  $$('[data-shut]').forEach(function (el) { el.hidden = !shut; });
 
-  // the closing pill says the date, and goes away once passes close
-  var clock = $('#clock');
-  if (clock && closed) clock.hidden = true;
+  // the reserved page: ?r=15 is the $15 reservation, else the VIP pass
+  var r15 = q.get('r') === '15', r15Title = document.body.getAttribute('data-r15-title');
+  $$('[data-pass]').forEach(function (el) { el.hidden = r15; });
+  $$('[data-r15]').forEach(function (el) { el.hidden = !r15; });
+  if (r15 && r15Title) document.title = r15Title;
+
+  // the order link form: fixed words for each answer, nothing from the url
+  var linkMsg = $('#link-msg');
+  if (linkMsg) {
+    var said = q.get('sent') === '1' ? ['ok', 'If that email has an order waiting, we just sent you a new link.']
+      : q.get('error') === 'checkout' ? ['bad', 'Checkout didn’t open. Try again in a minute, or email support@mooboard.co.'] : null;
+    if (said) {
+      linkMsg.className = 'link-msg ' + said[0]; linkMsg.textContent = said[1]; linkMsg.hidden = false;
+      linkMsg.closest('section').scrollIntoView({ block: 'center' });
+    }
+  }
 
   // the live board, drawn the way the real one draws it
   var MB = window.MooBoard, led = $('#shop-board'), hero = $('.shop-hero');

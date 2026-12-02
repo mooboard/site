@@ -1,5 +1,8 @@
 /* the shop (mooboard.co/shop, served as shop.mooboard.co): pages.css plus the home page's board, frames and price */
 
+/* hidden beats display flex */
+[hidden] { display: none !important; }
+
 /* ---------- the live board and its frame, as on the home page ---------- */
 .led { position: relative; aspect-ratio: 4 / 1; width: 100%; background: #060508; overflow: hidden; border-radius: 2px; --cell: 4px; }
 .led canvas, .led picture, .led img { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -125,6 +128,26 @@
 .faq summary::after { content: '+'; position: absolute; right: 20px; top: 50%; width: 28px; height: 28px; margin-top: -14px; border-radius: 50%; background: var(--mint); color: var(--deep); font: 700 20px/28px var(--body); text-align: center; transition: transform .3s var(--ease); }
 .faq details[open] summary::after { transform: rotate(45deg); }
 .faq details p { margin: 0; padding: 0 22px 20px; color: var(--muted); }
+
+/* the reservation price rows */
+.prices { max-width: 520px; margin: 30px auto 0; padding: 6px 24px; border-radius: 22px; background: #fff; box-shadow: 0 20px 40px -34px rgba(14, 26, 34, .55); }
+.prices div { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; }
+.prices div + div { border-top: 1px solid #DCEBE7; }
+.prices dt { font: 600 21px/1.25 var(--display); }
+.prices dt span { display: block; margin-top: 2px; font: 700 15px/1.4 var(--body); color: var(--muted); }
+.prices dd { margin: 0; font: 600 34px/1 var(--display); }
+
+/* the order link form */
+.relink { max-width: 760px; margin: 0 auto; padding: 24px; border-radius: 22px; background: #fff; box-shadow: 0 20px 40px -34px rgba(14, 26, 34, .55); }
+.relink h2 { margin: 0; font-size: 22px; line-height: 1.25; }
+.relink > p { margin: 4px 0 0; color: var(--muted); }
+.relink form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.relink input { flex: 1 1 220px; min-width: 0; height: 42px; padding: 0 14px; border: 2px solid #CFE3DE; border-radius: 12px; background: #fff; color: var(--ink); font: 700 16px var(--body); }
+.relink input:focus { outline: none; border-color: var(--deep); box-shadow: 0 0 0 4px rgba(119, 237, 215, .55); }
+.relink .btn { flex: none; }
+.link-msg { margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; font-weight: 700; }
+.link-msg.ok { background: #D5F8EF; color: var(--deep); }
+.link-msg.bad { background: #FDE3EA; color: var(--err); }
 
 .cta-end { margin: clamp(56px, 8vw, 96px) 0 0; }
 .cta-end .offer { margin-top: 0; }

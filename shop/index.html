@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shop | mooboard</title>
+<!-- Dec 15 swap (Marketing): the VIP words below stay until VIP passes close. After the switch, use
+  description: Reserve mooboard one for $15. It covers your shipping, and it's refundable until your board ships. Boards start shipping in January.
+  og:title: Reserve mooboard one
+  og:description: Reserve yours for $15. It covers your shipping. -->
 <meta name="description" content="Get a mooboard one VIP pass for $1 by December 15. VIPs get priority access, $30 off, and priority shipping at launch.">
 <meta name="theme-color" content="#0E1A22">
 <link rel="canonical" href="https://mooboard.co/shop/">
@@ -34,7 +38,8 @@
 <main>
 
 <section class="band shop-hero" aria-labelledby="shop-h">
-  <p class="tag">VIP pass</p>
+  <p class="tag" data-open>VIP pass</p>
+  <p class="tag" data-res hidden>Reservations open</p>
   <h1 id="shop-h">mooboard <span class="one">one</span></h1>
   <p>Put your wall in a good mood.</p>
 
@@ -53,15 +58,18 @@
   <p class="frame-name" id="frame-name">Mint Glow</p>
 
   <div class="offer" id="reserve">
-    <div class="price"><span class="now"><span class="sr">VIP price </span>$129</span><s><span class="sr">retail </span>$159</s></div>
+    <div class="price" data-open><span class="now"><span class="sr">VIP price </span>$129</span><s><span class="sr">retail </span>$159</s></div>
+    <div class="price" data-after hidden><span class="now">$159</span></div>
     <p class="lede" data-shut hidden>VIP passes are closed. Join the waitlist to hear when mooboard one launches.</p>
+    <p class="lede" data-res hidden>Reserve yours for $15. It covers your shipping.</p>
     <a class="btn" href="../#waitlist" data-reserve>Become a VIP</a>
-    <div><p class="clock" id="clock" data-open>Closes December 15, 11:59 pm ET</p></div>
+    <div><p class="clock" id="clock" data-open>Closes December 15, 11:59 pm ET</p><p class="clock" data-res hidden>Reservations close January 31, 11:59 pm ET</p></div>
     <p class="small" data-open>VIP passes are non-refundable and do not count toward the price. Shipping and taxes are not included. <a href="terms/">Terms</a></p>
+    <p class="small" data-res hidden>Refundable until your board ships. Taxes not included. <a href="terms/#reservations">Terms</a></p>
   </div>
 </section>
 
-<section class="sec" aria-labelledby="how-h">
+<section class="sec" aria-labelledby="how-h" data-open>
   <h2 id="how-h">How it works</h2>
   <ol class="how">
     <li><h3>Reserve for $1</h3><p>Reserve a VIP pass for $1 by December 15th. 1 pass can only be used for 1 board.</p></li>
@@ -70,7 +78,25 @@
   </ol>
 </section>
 
-<section class="sec" aria-labelledby="packs-h">
+<section class="sec" aria-labelledby="res-how-h" data-res hidden>
+  <h2 id="res-how-h">How it works</h2>
+  <ol class="how">
+    <li><h3>Reserve for $15</h3><p>Pick your color. Mint Glow, Sunset, Midnight, or Moonlight. Your $15 covers your shipping.</p></li>
+    <li><h3>We email you when it’s ready</h3><p>Boards start shipping in January. When yours is ready, we email you a link to order.</p></li>
+    <li><h3>Order for $159 plus tax</h3><p>Shipping is covered, since your $15 already paid for it.</p></li>
+  </ol>
+</section>
+
+<section class="sec" aria-labelledby="price-h" data-res hidden>
+  <h2 id="price-h">The price</h2>
+  <dl class="prices">
+    <div><dt>mooboard one</dt><dd>$159</dd></div>
+    <div><dt>Shipping<span>Covered if you reserved</span></dt><dd>$15</dd></div>
+  </dl>
+  <p class="packs-note">Taxes not included.<br>Already a VIP? Your $30 off still works until January 31, 2027.</p>
+</section>
+
+<section class="sec" aria-labelledby="packs-h" data-open>
   <h2 id="packs-h">The VIP price</h2>
   <p class="sub">Want multiple boards? Obtain 1 pass per board.</p>
   <div class="packs two">
@@ -104,14 +130,32 @@
 <section class="sec" aria-labelledby="faq-h">
   <h2 id="faq-h">Questions</h2>
   <div class="faq">
-    <details><summary>Can I get my $1 back?</summary><p>No. VIP passes are non-refundable.</p></details>
-    <details><summary>Does the $1 count toward the price?</summary><p>No. Your VIP pass gets you $30 off at launch, so mooboard one is $129 instead of $159.</p></details>
-    <details><summary>Can I get more than one pass?</summary><p>Yes. 1 pass can only be used for 1 board, so get one for each board you want.</p></details>
-    <details><summary>Do passes expire?</summary><p>Yes. A pass expires if it isn’t used by January 31, 2027.</p></details>
-    <details><summary>When does it launch?</summary><p>Soon. VIPs hear the date first.</p></details>
-    <details><summary>How much is shipping?</summary><p>Shipping and taxes are not included. You’ll see them before you pay.</p></details>
+    <details data-open><summary>Can I get my $1 back?</summary><p>No. VIP passes are non-refundable.</p></details>
+    <details data-open><summary>Does the $1 count toward the price?</summary><p>No. Your VIP pass gets you $30 off at launch, so mooboard one is $129 instead of $159.</p></details>
+    <details data-open><summary>Can I get more than one pass?</summary><p>Yes. 1 pass can only be used for 1 board, so get one for each board you want.</p></details>
+    <details data-open><summary>Do passes expire?</summary><p>Yes. A pass expires if it isn’t used by January 31, 2027.</p></details>
+    <details data-open><summary>When does it launch?</summary><p>Soon. VIPs hear the date first.</p></details>
+    <details data-open><summary>How much is shipping?</summary><p>Shipping and taxes are not included. You’ll see them before you pay.</p></details>
+    <details data-res hidden><summary>Can I get my $15 back?</summary><p>Yes. It’s refundable until your board ships. Reply to your reservation email, or email support@mooboard.co.</p></details>
+    <details data-res hidden><summary>Does the $15 count toward the price?</summary><p>It covers your shipping. When your board is ready, you order for $159 plus tax, and shipping is covered.</p></details>
+    <details data-res hidden><summary>When does it ship?</summary><p>Boards start shipping in January. When yours is ready, we email you a link to order.</p></details>
+    <details data-res hidden><summary>Can I reserve more than one?</summary><p>Yes. One reservation is one board, so reserve one for each board you want.</p></details>
     <details><summary>Who handles the payment?</summary><p>Stripe does. We never see your card.</p></details>
-    <details><summary>Can I pick my frame color?</summary><p>Yes. You pick Mint Glow, Sunset, Midnight, or Moonlight when you reserve your pass.</p></details>
+    <details data-open><summary>Can I pick my frame color?</summary><p>Yes. You pick Mint Glow, Sunset, Midnight, or Moonlight when you reserve your pass.</p></details>
+    <details data-res hidden><summary>Can I pick my frame color?</summary><p>Yes. You pick Mint Glow, Sunset, Midnight, or Moonlight when you reserve.</p></details>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="link-h">
+  <div class="relink">
+    <h2 id="link-h">Get your order link</h2>
+    <p>Got a ready email? Lost the link? Enter your email and we’ll send it again.</p>
+    <form method="post" action="https://api.mooboard.co/shop/link">
+      <label class="sr" for="link-email">Email</label>
+      <input id="link-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="cows@mooboard.co" required>
+      <button class="btn btn-sm" type="submit">Send my link</button>
+    </form>
+    <p class="link-msg" id="link-msg" role="status" aria-live="polite" hidden></p>
   </div>
 </section>
 
@@ -126,7 +170,8 @@
 
 <section class="band cta-end" aria-label="Reserve">
   <div class="offer">
-    <div class="price"><span class="now"><span class="sr">VIP price </span>$129</span><s><span class="sr">retail </span>$159</s></div>
+    <div class="price" data-open><span class="now"><span class="sr">VIP price </span>$129</span><s><span class="sr">retail </span>$159</s></div>
+    <div class="price" data-after hidden><span class="now">$159</span></div>
     <a class="btn" href="../#waitlist" data-reserve>Become a VIP</a>
   </div>
 </section>

@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="../../css/pages.css">
 <link rel="stylesheet" href="../../css/shop.css">
 </head>
-<body>
+<body data-r15-title="Reserved | mooboard">
 
 <header class="top">
   <a class="logo" href="../../"><img class="mark" src="../../brand/mark-teal.svg" alt="" width="44" height="35"><img class="wordmark" src="../../brand/wordmark-white.svg" alt="mooboard" width="116" height="20"></a>
@@ -23,10 +23,13 @@
 
 <main>
 
-<section class="band shop-hero" aria-labelledby="in-h">
-  <p class="tag gold"><span>VIP Pass</span><span class="em" aria-hidden="true">🎟️</span></p>
-  <h1 id="in-h">Welcome to the club!</h1>
-  <p>You’re first in line for mooboard one.</p>
+<section class="band shop-hero">
+  <p class="tag gold" data-pass><span>VIP Pass</span><span class="em" aria-hidden="true">🎟️</span></p>
+  <h1 id="in-h" data-pass>Welcome to the club!</h1>
+  <p data-pass>You’re first in line for mooboard one.</p>
+  <p class="tag" data-r15 hidden>Reserved</p>
+  <h1 data-r15 hidden>Your mooboard is reserved!</h1>
+  <p data-r15 hidden>Your $15 covers shipping. We email you when your board is ready to order.</p>
   <div class="stage">
     <div class="bezel" id="shop-bezel" data-frame="teal">
       <div class="led" id="shop-board" data-scenes="party,say" data-say="Welcome!" data-glint role="img" aria-label="A live mooboard display"></div>
@@ -37,12 +40,18 @@
 
 <section class="sec" aria-labelledby="next-h">
   <h2 id="next-h">What happens next</h2>
-  <ol class="how">
+  <ol class="how" data-pass>
     <li><h3>Check your inbox</h3><p>Stripe sent your receipt for the $1.</p></li>
     <li><h3>Get the inside scoop</h3><p>We email you about the launch before anyone else. You also get access to a VIP channel and role on our Discord.</p></li>
     <li><h3>$30 off + priority shipping</h3><p>At launch, you get a $30 coupon, and your order ships before others.</p></li>
   </ol>
-  <p class="packs-note">Want multiple boards? <a href="../#reserve">Get another pass</a>.<br>1 pass can only be used for 1 board.</p>
+  <p class="packs-note" data-pass>Want multiple boards? <a href="../#reserve">Get another pass</a>.<br>1 pass can only be used for 1 board.</p>
+  <ol class="how" data-r15 hidden>
+    <li><h3>Check your inbox</h3><p>Stripe sent your receipt for the $15.</p></li>
+    <li><h3>We email you when it’s ready</h3><p>Boards start shipping in January. When yours is ready, we email you a link to order.</p></li>
+    <li><h3>Order for $159 plus tax</h3><p>Shipping is covered, since your $15 already paid for it.</p></li>
+  </ol>
+  <p class="packs-note" data-r15 hidden>Refundable until your board ships. <a href="../terms/#reservations">Terms</a><br>One reservation is one board. <a href="../#reserve">Reserve another</a>.</p>
 </section>
 
 <section class="band cta-end" aria-label="Back to mooboard">
