@@ -293,5 +293,6 @@
 .ref-pop #rp-p { margin: 12px auto 0; max-width: 34ch; font: 500 18px/1.45 var(--display); color: rgba(255, 255, 255, .8); text-wrap: balance; }
 .rp-row { display: grid; gap: 12px; margin-top: 24px; }
 .rp-row .btn { width: 100%; justify-content: center; padding: 0 12px; }
+.rp-row .btn:hover, .rp-row .btn:focus-visible { transform: none; outline: none; box-shadow: 0 0 0 3px rgba(119, 237, 215, .3), 0 0 36px 6px rgba(119, 237, 215, .5), inset 0 -3px 0 rgba(0, 0, 0, .12); }   /* glow all around */
 .rp-row .btn.ghost { background: rgba(255, 255, 255, .1); color: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, .25) inset; }
 @media (prefers-reduced-motion: reduce) { .ref-pop[open] { animation: none; } }
