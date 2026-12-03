@@ -5,17 +5,7 @@ plus the ES module `js/viewer.mjs` for the 3D viewer), `fonts/`, `renders/`, `as
 `privacy/` and `support/` pages. `hi/index.html` and `404.html` are the same page, served at `/hi` and at every
 unknown path: it finds the boards on the phone's network and opens one. `portal/` is the everyday way in. It opens the
 only board on the phone's network or lists them with the last one opened on top. It installs as an app. A board's
-`/portal/<code>` link opens that board. Both run `js/finder.js` and `css/finder.css`. `start/` is the get started page
-for a new board: the logo, a light window with one three.js scene, and cards to flick under it for what is in the box,
-the hardware, mounting and joining its Wi-Fi, with Wi-Fi help in a sheet over them. The Hardware card's Watch opens the
-buttons tour in a sheet too, in the board's frame from `?frame=`, its steps playing one after another: `js/tour.mjs`,
-`assets/3d/board-tour.glb` and the panel's frames in `assets/tour/`. The board's setup links to the Hardware card, and
-the tour's old address, `/hi/buttons/`, goes to `/start/#buttons` with its frame. A board's sticker link (`/hi/<code>?m=<model>`)
-goes there when its board is not on the phone's network yet, and its Wi-Fi shows as `mooboard-<code>`. It runs
-`js/start.js` and `css/start.css`. On a screen wider than a phone it shows the phone page scaled up to the
-window's height. The scene is `js/scene.mjs`: it loads at the start with the homepage's board model
-and `assets/3d/rail.glb`, the wall rail and its two hooks, and moves to each card's pose as the cards change. Without
-WebGL each card shows its own drawing instead. GitHub Pages serves the repository as it is, at the domain in `CNAME`.
+`/portal/<code>` link opens that board. Both run `js/finder.js` and `css/finder.css`. The old `/start/` and `/hi/buttons/` addresses land on the finder: a `/start/?u=<code>` sticker link opens that board. GitHub Pages serves the repository as it is, at the domain in `CNAME`.
 
 `fonts/tool/` is the font tool a board's web app imports when someone adds a font to the board (Settings > Display >
 Font): `fonttool.mjs` cuts the font down to the characters the board draws with HarfBuzz's subsetter
@@ -37,7 +27,7 @@ previews and lyrics and the weather come from other services, so those parts nee
 
     sh tools/check-no-music.sh       # no audio, video, lyric or subtitle file, and nothing from local-music/, is in git
     python3 tools/check-lyrics.py    # every line of the archived songs lights up on the board, music/radio.json adds up
-    node --test tools/hi.test.mjs tools/portal.test.mjs tools/start.test.mjs    # /hi, 404, /portal and /start (node 18 or later)
+    node --test tools/hi.test.mjs tools/portal.test.mjs    # /hi, 404 and /portal (node 18 or later)
     node --test tools/fonttool.test.mjs    # fonts/tool, the font tool a board's web app imports
 
 To have git run all three before every commit, once per clone:
@@ -62,18 +52,10 @@ the top of its file.
 - `make-placeholder-songs.py`: the original placeholder songs in `music/archive/`
 - `make-prayer.py`: the Prayer face's lettering inside `js/board.js` (uharfbuzz, freetype-py)
 - `og.html`: the social card. Serve the repo, open `/tools/og.html` in Chrome at 1200x630, let the board settle and
-  save a screenshot as `og.png`. `?say=Get started` puts other words on the board, one line per `|`: `og-start.png` is `/tools/og.html?say=Get started`
+  save a screenshot as `og.png`. `?say=Get started` puts other words on the board, one line per `|`
 - `icon.html`: the mark at the touch icon size, and the brand kit's small favicon at 32 px with `#fav` and at 16 px
   with `#fav16` (`favicon.ico` holds both)
 - `portal-icons.py`: the portal's app icons, made from the brand kit's app icon (Pillow)
-- `tour-frames.py`: the panel's frames for the buttons tour in `assets/tour/`, from the firmware's own renders (Pillow)
-
-## The rail model
-
-`assets/3d/rail.glb` holds the wall rail and its two hooks from the CAD, with the places the mounting steps use as empty
-nodes, all as the board hangs: `at_wall`, `at_top`, `at_pocket_1` to `4`, `at_screw_1` to `3`, `at_hole_l`, `at_hole_r`,
-`at_latch`, `at_entry` and `at_click` (the top of `js/scene.mjs` says what each one is). A new rail is a new `rail.glb`
-and its `rail.glb.gz` with the same node names, and nothing else changes. `tools/start.test.mjs` checks the names.
 
 ## Publishing
 

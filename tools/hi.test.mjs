@@ -105,10 +105,10 @@ test('routing: /hi asks for the boards near you, the other words go to /hi', asy
   }
 });
 
-test('routing: the buttons tour is a sheet on the start page now, and every spelling of its old address goes there with its frame', async () => {
-  for (const [path, search, to] of [['/hi/buttons', '', '/start/#buttons'], ['/hi/buttons/', '?frame=midnight', '/start/?frame=midnight#buttons'],
-    ['/hi/Buttons/', '', '/start/#buttons'], ['/HI/BUTTONS', '?frame=red', '/start/?frame=red#buttons'],
-    ['/hi/buttons/index.html', '?frame=mint', '/start/?frame=mint#buttons'], ['/hi/Buttons/index.html', '?frame=mint', '/start/?frame=mint#buttons']]) {
+test('routing: the old buttons tour address goes to the finder with its query', async () => {
+  for (const [path, search, to] of [['/hi/buttons', '', '/hi/'], ['/hi/buttons/', '?frame=midnight', '/hi/?frame=midnight'],
+    ['/hi/Buttons/', '', '/hi/'], ['/HI/BUTTONS', '?frame=red', '/hi/?frame=red'],
+    ['/hi/buttons/index.html', '?frame=mint', '/hi/?frame=mint'], ['/hi/Buttons/index.html', '?frame=mint', '/hi/?frame=mint']]) {
     const page = load(path, undefined, { search });
     await page.settle();
     assert.deepEqual(page.replaced, [to], path);
@@ -180,10 +180,7 @@ test('a printed link says the api could not be reached, not that the Wi-Fi is wr
   }
 });
 
-// the start page a new board's sticker link goes to + its model and its code
-const START = (m) => `/start/?m=${m}&u=5KAS`;
-
-test('a sticker link names the model in ?m= and goes to the start page when the api has no board for it on this network', async () => {
+test('a sticker link the api has no board for stays on the finder and says to join its Wi-Fi', async () => {
   const answers = {
     'not found': () => json({ found: false }),
     'a public address': () => json({ found: true, localIp: '8.8.8.8', name: 'x' }),
@@ -196,22 +193,29 @@ test('a sticker link names the model in ?m= and goes to the start page when the 
       assert.equal(page.h1(), 'Finding your mooboard', path);
       await page.settle();
       assert.deepEqual(page.fetches.map((f) => f.url), [`${API}/lookup/5KAS`], `${path} ${why}`);
-      assert.deepEqual(page.replaced, [START('MB1W')], `${path} ${why}`);
+      assert.deepEqual(page.replaced, [], `${path} ${why}`);
+      assert.equal(page.h1(), 'Open this on the same Wi-Fi as your mooboard', `${path} ${why}`);
       assert.equal(page.store.size, 0, 'nothing kept');
     }
   }
 });
 
-test('the model in ?m= is exactly MB1W, MB1D or MB1P in any case, and anything else there is the wall board', async () => {
-  const cases = [
-    ['?m=MB1W', 'MB1W'], ['?m=MB1D', 'MB1D'], ['?m=MB1P', 'MB1P'], ['?m=mb1d', 'MB1D'], ['?m=Mb1p', 'MB1P'], ['?m=mB1w', 'MB1W'],
-    ['?m=MB1X', 'MB1W'], ['?m=MB1', 'MB1W'], ['?m=MB1DD', 'MB1W'], ['?m=', 'MB1W'], ['?m=%4DB1D', 'MB1W'], ['?m=MB1D%20', 'MB1W'],
-    ['?m=<b>MB1D', 'MB1W'], ['?m=MB1D&x=1', 'MB1D'], ['?x=1&m=MB1P', 'MB1P'], ['?m=MB1D&m=MB1P', 'MB1D'],
-  ];
-  for (const [search, want] of cases) {
-    const page = load('/hi/5KAS', () => json({ found: false }), { search });
+test('an old start page link opens its board on the finder, never loops, and without a code goes to /hi', async () => {
+  for (const search of ['?m=MB1D&u=5KAS', '?u=5kas&m=MB1W', '?u=5KAS']) {
+    const page = load('/start/', () => json({ found: true, localIp: '192.168.0.110', name: 'Kitchen' }), { search });
     await page.settle();
-    assert.deepEqual(page.replaced, [START(want)], search);
+    assert.deepEqual(page.fetches.map((f) => f.url), [`${API}/lookup/5KAS`], search);
+    assert.deepEqual(page.replaced, ['http://192.168.0.110/'], search);
+  }
+  const gone = load('/start', () => json({ found: false }), { search: '?m=MB1D&u=5KAS' });
+  await gone.settle();
+  assert.deepEqual(gone.replaced, [], 'no redirect, so no loop');
+  assert.equal(gone.h1(), 'Open this on the same Wi-Fi as your mooboard');
+  for (const search of ['', '?m=MB1D', '?u=OOPS!', '?u=5KASX']) {
+    const page = load('/start/', undefined, { search });
+    await page.settle();
+    assert.deepEqual(page.replaced, ['/hi/'], search);
+    assert.deepEqual(page.fetches, [], search);
   }
 });
 
@@ -248,7 +252,7 @@ test('?m= changes only a board code link: /hi, the other words and the not-found
   const word = load('/wall', undefined, { search: '?m=MB1W' });
   await word.settle();
   assert.deepEqual(word.replaced, ['/hi/']);
-  for (const path of ['/hi/OOPS', '/start', '/hi/5KAS/x']) {
+  for (const path of ['/hi/OOPS', '/hi/5KAS/x']) {
     const page = load(path, undefined, { search: '?m=MB1W' });
     await page.settle();
     assert.equal(page.h1(), 'Page not found', path);

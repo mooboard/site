@@ -29,7 +29,7 @@
   };
   // the buyer's steps, in order + qa, label, and reviews stay in admin
   var STEPS = ['paid', 'packed', 'shipped', 'delivered', 'online'];
-  var SETUP = '../start/';
+  var SETUP = '/hi/';
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var q = new URLSearchParams(location.search);

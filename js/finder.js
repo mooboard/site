@@ -11,10 +11,8 @@
   var DOT_MS = 400;    // the board's loading dots + none then . .. ... each for 400 ms as on its updating card
   var PORTAL_GO_MS = 1500;          // how long the portal says it is opening a board before it goes
   var MINE = 'mooboard.portal';     // where the portal keeps the board it opened last
-  var MODELS = ['MB1W', 'MB1D', 'MB1P'];   // the models a board's sticker link names in ?m= + anything else there is the wall board
   var view = document.getElementById('view');
   var start = route(location.pathname);
-  var model = start.kind === 'code' ? modelOf(location.search) : null;   // a board link with ?m= is the sticker on a board
   var onPortal = start.kind === 'portal';
   var keeps = onPortal || start.keep === true;   // the portal and a board link under it remember the board they open
   // a friend link from mail or /u/<name> (u851) + /portal/?add=<username> goes on to the board it opens, its Add filled in
@@ -76,23 +74,18 @@
     // a board code under /portal from the card on the board + it opens that board as /hi does and the portal keeps it
     var p = /^\/portal\/([A-Za-z0-9]{4})\/?$/i.exec(path);
     if (p && validCode(p[1].toUpperCase())) return { kind: 'code', code: p[1].toUpperCase(), keep: true };
-    // the buttons tour is a sheet on the start page now (owner 2026-10-08) + its old address from a board's setup goes
-    // there with its frame + the tour open
+    // the old buttons tour address goes to the finder
     if (/^\/hi\/buttons\/?$/i.test(path)) return { kind: 'buttons' };
+    // an old start page sticker link opens its board
+    if (/^\/start\/?$/i.test(path)) {
+      var u = /(?:^\?|&)u=([A-Za-z0-9]{4})(?:[&#]|$)/.exec(location.search || '');
+      return u && validCode(u[1].toUpperCase()) ? { kind: 'code', code: u[1].toUpperCase() } : { kind: 'toHi' };
+    }
     var m = /^\/(?:(?:hi|hello|wall|my|moo|go|open)\/)?([A-Za-z0-9]{4})\/?$/i.exec(path);
     if (m && validCode(m[1].toUpperCase())) return { kind: 'code', code: m[1].toUpperCase() };
     var w = /^\/(hi|hello|wall|my|moo|go|open)\/?$/i.exec(path);
     if (w) return w[1].toLowerCase() === 'hi' ? { kind: 'nearby' } : { kind: 'toHi' };
     return { kind: 'missing' };
-  }
-
-  // the model in a sticker link's ?m= + exactly MB1W MB1D or MB1P in any case + anything else is the wall board + null
-  // when the link has no m= so it works as it always has
-  function modelOf(search) {
-    var m = /(?:^\?|&)m=([^&#]*)/.exec(search || '');
-    if (!m) return null;
-    var v = m[1].toUpperCase();
-    return MODELS.indexOf(v) >= 0 ? v : 'MB1W';
   }
 
   // ?add= as a username by the accounts rule (u851) + decoded once, lowercased, a letter first, 3 to 12 of a-z 0-9 .
@@ -746,8 +739,7 @@
     if (root && root.classList) root.classList.toggle('tip-below', on);
   }
 
-  // a printed link opens its board when this phone is on its network + the sticker on a board names its model in ?m=
-  // and a sticker board this network does not have is a new one so the start page shows how to put it up
+  // a printed link opens its board when this phone is on its network
   function direct(code) {
     retry = function () { direct(code); };
     showLoading('Finding your mooboard');
@@ -755,7 +747,6 @@
       if (data && data.found === true && privateIPv4(data.localIp)) {
         return go(data.localIp, typeof data.name === 'string' && data.name !== '' ? data.name : '', data.frameColor, code);
       }
-      if (model) return location.replace('/start/?m=' + model + '&u=' + code);
       showNone();
     }, showDown);
   }
@@ -786,6 +777,6 @@
   else if (start.kind === 'code') direct(start.code);
   else if (start.kind === 'nearby') nearby();
   else if (start.kind === 'toHi') location.replace('/hi/');
-  else if (start.kind === 'buttons') location.replace('/start/' + location.search + '#buttons');
+  else if (start.kind === 'buttons') location.replace('/hi/' + location.search);
   else showMissing();
 })();
