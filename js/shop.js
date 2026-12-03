@@ -20,6 +20,7 @@
     stars: '{n} out of 5 stars',
     photo: 'Photo from {name}',
     video: 'Video from {name}',
+    verified: 'Verified buyer',
     media: 'Photos from {name}',
     play: 'Play video',
     prev: 'Previous photo',
@@ -187,18 +188,23 @@
         stars.setAttribute('aria-label', say(WORDS.stars, { n: n }));
         for (var i = 0; i < 5; i++) { var st = document.createElement('span'); st.textContent = '★'; if (i >= n) st.className = 'off'; stars.appendChild(st); }
         var text = document.createElement('p'); text.className = 'text'; text.textContent = v.text;
-        card.appendChild(stars); card.appendChild(text);
+        // media, stars, color, words, then who
         var media = (Array.isArray(v.media) ? v.media : []).filter(function (m) { return m && mediaOk(m.url); }).slice(0, 8);
         if (media.length) card.appendChild(carousel(media, who));
-        var by = document.createElement('p'); by.className = 'who';
-        by.appendChild(document.createTextNode(who));
+        card.appendChild(stars);
         var fname = typeof v.frameName === 'string' && v.frameName ? v.frameName.slice(0, 20) : FRAMES[v.frame];
         if (fname) {
-          var chip = document.createElement('span'); chip.className = 'chip'; chip.textContent = fname;
+          var chip = document.createElement('p'); chip.className = 'chip';
+          chip.textContent = fname;
           if (FRAMES[v.frame]) chip.setAttribute('data-frame', v.frame);
-          by.appendChild(chip);
+          card.appendChild(chip);
         }
-        card.appendChild(by);
+        card.appendChild(text);
+        var foot = document.createElement('p'); foot.className = 'rev-foot';
+        var ok = document.createElement('span'); ok.className = 'verified'; ok.textContent = WORDS.verified;
+        var by = document.createElement('span'); by.className = 'who'; by.textContent = who;
+        foot.appendChild(ok); foot.appendChild(by);
+        card.appendChild(foot);
         revList.appendChild(card);
       });
       revBox.hidden = false;
