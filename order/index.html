@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your order | mooboard</title>
+<meta name="description" content="See where your mooboard is. Enter your order number and email.">
+<meta name="theme-color" content="#0E1A22">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://mooboard.co/order/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="mooboard">
+<meta property="og:title" content="Your mooboard order">
+<meta property="og:description" content="See where your mooboard is.">
+<meta property="og:url" content="https://mooboard.co/order/">
+<meta property="og:image" content="https://mooboard.co/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../brand/mark-teal.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preload" href="../fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/pages.css">
+<link rel="stylesheet" href="../css/shop.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="logo" href="../"><img class="mark" src="../brand/mark-teal.svg" alt="" width="44" height="35"><img class="wordmark" src="../brand/wordmark-white.svg" alt="mooboard" width="116" height="20"></a>
+  <a class="btn btn-sm" href="../shop/">Shop</a>
+</header>
+
+<main>
+
+<section class="band order-hero" aria-labelledby="order-h">
+  <p class="tag">Your order</p>
+  <h1 id="order-h">Where’s my board?</h1>
+  <p>Enter your order number and the email you used at checkout.</p>
+</section>
+
+<section class="sec" aria-label="Find your order">
+  <form class="relink lookup" id="lookup" method="post" novalidate>
+    <div class="fields">
+      <div class="field">
+        <label for="o-number">Order number</label>
+        <div class="hash"><span aria-hidden="true">#</span><input id="o-number" name="number" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" placeholder="K7M2Q" required></div>
+      </div>
+      <div class="field">
+        <label for="o-email">Email</label>
+        <input id="o-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="cows@mooboard.co" required>
+      </div>
+    </div>
+    <button class="btn" type="submit" id="o-go">Find my order</button>
+    <p class="fine">Your order number is in your receipt email.</p>
+    <p class="link-msg" id="o-msg" role="status" aria-live="polite" hidden></p>
+    <noscript><p class="link-msg bad">This page needs JavaScript. Write to us at support@mooboard.co and we’ll tell you where your board is.</p></noscript>
+  </form>
+</section>
+
+<section class="sec" id="result" aria-labelledby="result-h" hidden>
+  <h2 id="result-h"></h2>
+  <p class="sub" id="result-sub" hidden></p>
+  <div class="tracks" id="tracks"></div>
+</section>
+
+<section class="sec" aria-labelledby="help-h">
+  <h2 id="help-h">Questions?</h2>
+  <p class="packs-note">Write to us at <a href="mailto:support@mooboard.co">support@mooboard.co</a>. Returns and the warranty are in our <a href="../shop/terms/#returns">terms</a>.</p>
+</section>
+
+</main>
+
+<footer class="foot">
+  <img class="mark" src="../brand/mark-teal.svg" alt="" width="52" height="41" loading="lazy">
+  <nav aria-label="Footer"><a href="./" aria-current="page">Your order</a><a href="../support/">Support</a><a href="../privacy/">Privacy</a><a href="../shop/terms/">Terms</a></nav>
+  <p class="legal">&copy; 2026 mooboard co.</p>
+</footer>
+
+<script src="../js/order.js" defer></script>
+</body>
+</html>
