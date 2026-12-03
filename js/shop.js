@@ -1,43 +1,40 @@
-/* the shop: the live board, the frame swatches, the countdown, and the reserve buttons */
+/* the shop: the reservation form, live stock, reviews, the photos, and the thanks pages */
 (function () {
   'use strict';
 
-  // the Stripe Payment Link for the $1 VIP pass
-  var RESERVE_URL = 'https://buy.stripe.com/6oUfZhapo0010kzd3B0ZW00';
-  // VIP passes close at 11:59 pm ET on December 15, 2026 (EST is UTC-5)
-  var CLOSE = Date.parse('2026-12-16T04:59:59Z');
-  // the Stripe Payment Link for the $15 reservation. Empty means waitlist
-  var RESERVE15_URL = '';
-  // reservations close at 11:59 pm ET on January 31, 2027
-  var RES_CLOSE = Date.parse('2027-02-01T04:59:59Z');
+  // every word this script writes, in one place
+  var WORDS = {
+    soldOut: 'Sold out',
+    allOut: 'Reservations are sold out. Join the waitlist to hear when boards are back.',
+    waitlist: 'Join the waitlist',
+    going: 'Opening checkout',
+    refSaved: 'Your friend’s $10 off is saved for when your board is ready.',
+    errors: {
+      'sold-out': 'That color just sold out. Pick another one.',
+      ref: 'That friend link didn’t work. You can still reserve.',
+      'ref-used': 'Your friend’s $10 off is for a first order only. You can still reserve.',
+      checkout: 'Checkout didn’t open. Try again in a minute, or email support@mooboard.co.'
+    },
+    linkSent: 'If that email has an order waiting, we just sent you a new link.',
+    stars: '{n} out of 5 stars',
+    photo: 'Photo from {name}',
+    video: 'Video from {name}'
+  };
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var q = new URLSearchParams(location.search);
+  var say = function (t, vars) { return t.replace(/\{(\w+)\}/g, function (_, k) { return vars[k]; }); };
 
-  // local testing only: ?now=2026-12-20 fakes the date, ?r15=1 fakes the link
-  var now = Date.now();
+  // the api, or a local stand-in for testing on localhost only
+  var API = 'https://api.mooboard.co';
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
-    if (q.get('now') && !isNaN(Date.parse(q.get('now')))) now = Date.parse(q.get('now'));
-    if (q.get('r15') && !RESERVE15_URL) RESERVE15_URL = '#r15-test';
+    var alt = q.get('api') || window.MOO_API;
+    if (alt && /^http:\/\/(localhost|127\.0\.0\.1)(:[0-9]{1,5})?$/.test(alt)) API = alt;
   }
-
-  // vip: passes on sale. res: $15 reservations on sale. shut: neither, so the waitlist
-  var vip = now <= CLOSE, res = !vip && now <= RES_CLOSE && !!RESERVE15_URL, shut = !vip && !res;
-  document.documentElement.classList.toggle('closed', !vip);
-  document.documentElement.classList.toggle('res', res);
-
-  // the reserve buttons: the live Payment Link, else the waitlist
-  $$('[data-reserve]').forEach(function (a) {
-    if (vip && RESERVE_URL) { a.href = RESERVE_URL; a.rel = 'noopener'; return; }
-    if (res) { a.textContent = 'Reserve for $15'; a.href = RESERVE15_URL; a.rel = 'noopener'; return; }
-    a.textContent = 'Join the waitlist'; a.href = a.getAttribute('data-wait') || '../#waitlist';
-    if (!vip) a.classList.add('ghost');
-  });
-  $$('[data-open]').forEach(function (el) { el.hidden = !vip; });
-  $$('[data-after]').forEach(function (el) { el.hidden = vip; });
-  $$('[data-res]').forEach(function (el) { el.hidden = !res; });
-  $$('[data-shut]').forEach(function (el) { el.hidden = !shut; });
+  var getJson = function (path) {
+    return fetch(API + path, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  };
 
   // the reserved page: ?r=15 is the $15 reservation, else the VIP pass
   var r15 = q.get('r') === '15', r15Title = document.body.getAttribute('data-r15-title');
@@ -45,15 +42,116 @@
   $$('[data-r15]').forEach(function (el) { el.hidden = !r15; });
   if (r15 && r15Title) document.title = r15Title;
 
-  // the order link form: fixed words for each answer, nothing from the url
-  var linkMsg = $('#link-msg');
-  if (linkMsg) {
-    var said = q.get('sent') === '1' ? ['ok', 'If that email has an order waiting, we just sent you a new link.']
-      : q.get('error') === 'checkout' ? ['bad', 'Checkout didn’t open. Try again in a minute, or email support@mooboard.co.'] : null;
-    if (said) {
-      linkMsg.className = 'link-msg ' + said[0]; linkMsg.textContent = said[1]; linkMsg.hidden = false;
-      linkMsg.closest('section').scrollIntoView({ block: 'center' });
+  // the reservation form
+  var form = $('#reserve'), bezel = $('#shop-bezel'), name = $('#frame-name');
+  var picks = form ? $$('input[name="frame"]', form) : [];
+  var showPick = function (input) {
+    if (!input) return;
+    if (bezel) bezel.setAttribute('data-frame', input.getAttribute('data-frame'));
+    if (name) name.textContent = $('.sr', input.parentNode).textContent;
+  };
+  picks.forEach(function (input) { input.addEventListener('change', function () { showPick(input); }); });
+
+  if (form) {
+    form.action = API + '/shop/reserve';
+    var msg = $('#res-msg'), go = $('#res-go'), goWord = go.textContent;
+    var note = function (kind, text) { msg.className = 'note-msg ' + kind; msg.textContent = text; msg.hidden = false; };
+
+    // fixed words for each answer, nothing from the url
+    var err = q.get('error');
+    if (Object.prototype.hasOwnProperty.call(WORDS.errors, err)) {
+      note('bad', WORDS.errors[err]);
+      form.scrollIntoView({ block: 'center' });
     }
+
+    // a friend's code waits here until the order link
+    var REF_KEY = 'moo-ref', ref = q.get('ref');
+    try {
+      if (err === 'ref') localStorage.removeItem(REF_KEY);
+      else if (ref && /^[A-Za-z0-9]{6}$/.test(ref)) localStorage.setItem(REF_KEY, JSON.stringify({ code: ref.toUpperCase(), at: Date.now() }));
+      if (err !== 'ref' && err !== 'ref-used' && localStorage.getItem(REF_KEY)) {
+        var refNote = $('#ref-note');
+        refNote.textContent = WORDS.refSaved; refNote.hidden = false;
+      }
+    } catch (e) { /* storage off */ }
+
+    // one tap, one checkout
+    form.addEventListener('submit', function () {
+      setTimeout(function () { go.disabled = true; go.textContent = WORDS.going; }, 0);
+    });
+    window.addEventListener('pageshow', function () { go.disabled = false; go.textContent = goWord; });
+
+    // sold out a color, never a count
+    getJson('/api/shop/stock').then(function (s) {
+      var frames = s && s.ok && s.frames;
+      if (!frames) return;
+      picks.forEach(function (input) {
+        var out = !!(frames[input.value] && frames[input.value].sold_out === true);
+        input.disabled = out;
+        input.parentNode.classList.toggle('gone', out);
+        $('.out', input.parentNode).hidden = !out;
+      });
+      var left = picks.filter(function (i) { return !i.disabled; });
+      if (!left.length) {
+        $('#res-lede').textContent = WORDS.allOut;
+        $('.ask', form).hidden = true; $('.hold', form).hidden = true; $('.clock', form).hidden = true; $('.small', form).hidden = true; $('#res-wait').hidden = false;
+        picks.forEach(function (i) { i.checked = false; });
+        if (name) name.hidden = true;
+        $$('[data-reserve]').forEach(function (a) { a.textContent = WORDS.waitlist; a.href = '../#waitlist'; });
+        return;
+      }
+      var on = picks.filter(function (i) { return i.checked; })[0];
+      if (!on || on.disabled) { left[0].checked = true; showPick(left[0]); }
+    });
+  }
+  if (picks.length) showPick(picks.filter(function (i) { return i.checked; })[0]);
+
+  // reviews, hidden until there is one
+  var revBox = $('#reviews'), revList = $('#review-list');
+  if (revBox && revList) {
+    getJson('/api/reviews').then(function (r) {
+      var list = r && r.ok && Array.isArray(r.reviews) ? r.reviews.filter(function (v) { return v && typeof v.text === 'string'; }) : [];
+      if (!list.length) return;
+      list.sort(function (a, b) { return (b.featured ? 1 : 0) - (a.featured ? 1 : 0); });
+      var mediaOk = function (u) { return typeof u === 'string' && u.indexOf(API + '/media/review/') === 0; };
+      list.slice(0, 12).forEach(function (v) {
+        var who = String(v.name || '').slice(0, 40), n = Math.max(1, Math.min(5, Math.round(Number(v.stars) || 5)));
+        var card = document.createElement('article'); card.className = 'review';
+        var stars = document.createElement('p'); stars.className = 'stars'; stars.setAttribute('role', 'img');
+        stars.setAttribute('aria-label', say(WORDS.stars, { n: n }));
+        for (var i = 0; i < 5; i++) { var st = document.createElement('span'); st.textContent = '★'; if (i >= n) st.className = 'off'; stars.appendChild(st); }
+        var text = document.createElement('p'); text.className = 'text'; text.textContent = v.text;
+        card.appendChild(stars); card.appendChild(text);
+        var media = (Array.isArray(v.media) ? v.media : []).filter(function (m) { return m && mediaOk(m.url); }).slice(0, 4);
+        if (media.length) {
+          var row = document.createElement('div'); row.className = 'media';
+          media.forEach(function (m) {
+            if (m.type === 'video') {
+              var vid = document.createElement('video'); vid.src = m.url; vid.controls = true; vid.preload = 'metadata'; vid.playsInline = true;
+              vid.setAttribute('aria-label', say(WORDS.video, { name: who })); row.appendChild(vid);
+            } else {
+              var a = document.createElement('a'); a.href = m.url; a.target = '_blank'; a.rel = 'noopener';
+              var img = document.createElement('img'); img.src = m.url; img.loading = 'lazy'; img.alt = say(WORDS.photo, { name: who });
+              a.appendChild(img); row.appendChild(a);
+            }
+          });
+          card.appendChild(row);
+        }
+        var by = document.createElement('p'); by.className = 'who'; by.textContent = who;
+        card.appendChild(by);
+        revList.appendChild(card);
+      });
+      revBox.hidden = false;
+    });
+  }
+
+  // the order link form
+  var linkForm = $('.relink form');
+  if (linkForm) linkForm.action = API + '/shop/link';
+  var linkMsg = $('#link-msg');
+  if (linkMsg && q.get('sent') === '1') {
+    linkMsg.className = 'link-msg ok'; linkMsg.textContent = WORDS.linkSent; linkMsg.hidden = false;
+    linkMsg.closest('section').scrollIntoView({ block: 'center' });
   }
 
   // the live board, drawn the way the real one draws it
@@ -61,8 +159,8 @@
   if (MB && led) {
     var glow = function (c) { if (hero) hero.style.setProperty('--glow', Math.round(c[0]) + ', ' + Math.round(c[1]) + ', ' + Math.round(c[2])); };
     var scenes = (led.getAttribute('data-scenes') || 'say,time,moo').split(',');
-    var say = led.getAttribute('data-say');
-    new MB.Board(led, { scenes: scenes, say: say ? say.split('|') : null, glint: led.hasAttribute('data-glint'), onGlow: glow });
+    var sayWords = led.getAttribute('data-say');
+    new MB.Board(led, { scenes: scenes, say: sayWords ? sayWords.split('|') : null, glint: led.hasAttribute('data-glint'), onGlow: glow });
   }
 
   // the photos: a copy on each side makes the row endless, and it opens on the middle photo
@@ -92,14 +190,4 @@
     strip.addEventListener('pointermove', function (e) { if (drag) strip.scrollLeft = drag.from - (e.clientX - drag.x); });
     ['pointerup', 'pointercancel'].forEach(function (ev) { strip.addEventListener(ev, function () { drag = null; strip.classList.remove('drag'); }); });
   }
-
-  // the frame swatches
-  var bezel = $('#shop-bezel'), name = $('#frame-name');
-  $$('.sw').forEach(function (b) {
-    b.addEventListener('click', function () {
-      $$('.sw').forEach(function (o) { o.classList.toggle('on', o === b); o.setAttribute('aria-checked', o === b ? 'true' : 'false'); });
-      if (bezel) bezel.setAttribute('data-frame', b.getAttribute('data-frame'));
-      if (name) name.textContent = b.getAttribute('aria-label');
-    });
-  });
 })();
