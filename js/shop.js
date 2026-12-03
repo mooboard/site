@@ -234,13 +234,6 @@
   }
 
 
-  // the logo's glint starts with the reel
-  var reelImg = $('.shop-hero .led img'), glint = $('.shop-hero .glint');
-  if (reelImg && glint) {
-    var startGlint = function () { glint.classList.add('go'); };
-    if (reelImg.complete) startGlint(); else reelImg.addEventListener('load', startGlint);
-  }
-
   // the live board, drawn the way the real one draws it
   var MB = window.MooBoard, led = $('#shop-board'), hero = $('.shop-hero');
   if (MB && led) {

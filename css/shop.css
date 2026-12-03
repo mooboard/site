@@ -7,26 +7,6 @@
 .led { position: relative; aspect-ratio: 4 / 1; width: 100%; background: #060508; overflow: hidden; border-radius: 2px; --cell: 4px; }
 .led canvas, .led picture, .led img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .led img { display: block; object-fit: cover; }
-/* the wordmark's glint, as the brand card draws it: a teal band 18 columns wide, 1.3 s across the word, on lit dots only */
-.led .glint {
-  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
-  -webkit-mask: url(../shop/img/board-glint-mask.png) 0 0 / 100% 100% no-repeat; mask: url(../shop/img/board-glint-mask.png) 0 0 / 100% 100% no-repeat;
-}
-.led .glint::before {
-  content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 14.0625%;   /* 18 of 128 columns */
-  background: linear-gradient(90deg, rgba(119, 237, 215, 0), #77EDD7 50%, rgba(119, 237, 215, 0));
-  transform: translateX(133.333%);
-}
-/* the reel's 37.98 s loop shows the brand card at its start and end, one sweep each */
-.led .glint.go::before { animation: glint 37.98s linear infinite; }
-@keyframes glint {
-  0%, 1.58% { transform: translateX(133.333%); }
-  5.003% { transform: translateX(677.778%); }
-  5.004%, 95.577% { transform: translateX(133.333%); }
-  98.999% { transform: translateX(677.778%); }
-  99%, 100% { transform: translateX(133.333%); }
-}
-@media (prefers-reduced-motion: reduce) { .led .glint { display: none; } }
 .led .led-glow { filter: blur(calc(var(--cell) * 1.1)) saturate(1.3); opacity: .75; mix-blend-mode: screen; image-rendering: auto; transform: scale(1.02); }
 .led .led-dots { image-rendering: auto; }
 .bezel {
