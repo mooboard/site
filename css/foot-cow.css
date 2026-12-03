@@ -1,0 +1,18 @@
+/* the home page's footer on every page: the big cow, moo., the links, and the line */
+.foot.cow { padding: 70px var(--gut) 50px; }
+.foot.cow .foot-mark { display: block; width: 96px; margin: 0 auto; }
+.foot.cow .foot-mark .mark { display: block; width: 96px; height: auto; margin: 0 auto; }
+.foot.cow .moo { margin: 16px 0 4px; font: 600 28px var(--display); color: #fff; }
+.foot.cow nav { margin: 0 0 4px; font-size: 14px; }
+.foot.cow nav a { color: rgba(255, 255, 255, .7); transition: color .3s; }
+.foot.cow .legal { margin: 0; color: rgba(255, 255, 255, .55); }
+.foot-mark .ear { transform-box: view-box; }
+.foot-mark .ear-l { transform-origin: 36px 45px; }
+.foot-mark .ear-r { transform-origin: 100px 45px; }
+.foot-mark .eyes { transform-box: view-box; transform-origin: 68px 52px; animation: cow-blink 5s infinite; }
+.foot-mark:hover .ear-l { animation: cow-ear-l .9s ease-in-out; }
+.foot-mark:hover .ear-r { animation: cow-ear-r .9s ease-in-out; }
+@keyframes cow-blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.15); } }
+@keyframes cow-ear-l { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(16deg); } 40% { transform: rotate(-10deg); } 60% { transform: rotate(10deg); } 80% { transform: rotate(-4deg); } }
+@keyframes cow-ear-r { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-16deg); } 40% { transform: rotate(10deg); } 60% { transform: rotate(-10deg); } 80% { transform: rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .foot-mark .eyes, .foot-mark .ear { animation: none !important; } }
