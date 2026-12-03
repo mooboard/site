@@ -7,6 +7,7 @@
     soldOut: 'Sold out',
     allOut: 'Reservations are sold out. Join the waitlist to hear when boards are back.',
     waitlist: 'Join the waitlist',
+    waitlistShort: 'Waitlist',
     going: 'Opening checkout',
     refSaved: 'Your friend’s $10 off is saved for when your board is ready.',
     errors: {
@@ -42,6 +43,9 @@
   $$('[data-r15]').forEach(function (el) { el.hidden = !r15; });
   if (r15 && r15Title) document.title = r15Title;
 
+  // back from stripe, the friend code went with the reservation
+  if (/^cs_/.test(q.get('s') || '')) { try { localStorage.removeItem('moo-ref'); } catch (e) { /* storage off */ } }
+
   // the reservation form
   var form = $('#reserve'), bezel = $('#shop-bezel'), name = $('#frame-name');
   var picks = form ? $$('input[name="frame"]', form) : [];
@@ -55,7 +59,7 @@
   if (form) {
     form.action = API + '/shop/reserve';
     var msg = $('#res-msg'), go = $('#res-go'), goWord = go.textContent;
-    var note = function (kind, text) { msg.className = 'note-msg ' + kind; msg.textContent = text; msg.hidden = false; };
+    var note = function (kind, text) { msg.className = 'note-msg ' + kind; msg.textContent = text; };
 
     // fixed words for each answer, nothing from the url
     var err = q.get('error');
@@ -69,6 +73,8 @@
     try {
       if (err === 'ref') localStorage.removeItem(REF_KEY);
       else if (ref && /^[A-Za-z0-9]{6}$/.test(ref)) localStorage.setItem(REF_KEY, JSON.stringify({ code: ref.toUpperCase(), at: Date.now() }));
+      var kept = JSON.parse(localStorage.getItem(REF_KEY) || 'null');
+      if (kept && /^[A-Z0-9]{6}$/.test(kept.code)) $('#res-ref').value = kept.code;
       if (err !== 'ref' && err !== 'ref-used' && localStorage.getItem(REF_KEY)) {
         var refNote = $('#ref-note');
         refNote.textContent = WORDS.refSaved; refNote.hidden = false;
@@ -97,7 +103,7 @@
         $('.ask', form).hidden = true; $('.hold', form).hidden = true; $('.clock', form).hidden = true; $('.small', form).hidden = true; $('#res-wait').hidden = false;
         picks.forEach(function (i) { i.checked = false; });
         if (name) name.hidden = true;
-        $$('[data-reserve]').forEach(function (a) { a.textContent = WORDS.waitlist; a.href = '../#waitlist'; });
+        $$('[data-reserve]').forEach(function (a) { a.textContent = a.hasAttribute('data-short') ? WORDS.waitlistShort : WORDS.waitlist; a.href = '../#waitlist'; });
         return;
       }
       var on = picks.filter(function (i) { return i.checked; })[0];

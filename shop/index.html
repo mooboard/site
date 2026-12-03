@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shop | mooboard</title>
-<meta name="description" content="Reserve mooboard one for $15. It covers your shipping, and it’s refundable until your board ships. Boards start shipping in January.">
+<meta name="description" content="Reserve mooboard one for $15. It covers your shipping, and it’s refundable until your board ships.">
 <meta name="theme-color" content="#0E1A22">
 <link rel="canonical" href="https://mooboard.co/shop/">
 <meta property="og:type" content="website">
@@ -28,7 +28,7 @@
 
 <header class="top">
   <a class="logo" href="../"><img class="mark" src="../brand/mark-teal.svg" alt="" width="44" height="35"><img class="wordmark" src="../brand/wordmark-white.svg" alt="mooboard" width="116" height="20"></a>
-  <a class="btn btn-sm" href="#reserve" data-reserve>Reserve</a>
+  <a class="btn btn-sm" href="#reserve" data-reserve data-short>Reserve</a>
 </header>
 
 <main>
@@ -58,10 +58,11 @@
     <div class="offer">
       <div class="price"><span class="now">$15</span></div>
       <p class="lede" id="res-lede">Reserve yours for $15. It covers your shipping.</p>
-      <p class="note-msg" id="res-msg" role="status" aria-live="polite" hidden></p>
+      <p class="note-msg" id="res-msg" role="status" aria-live="polite"></p>
       <p class="ref-note" id="ref-note" hidden></p>
       <div class="ask">
         <label class="sr" for="res-email">Email</label>
+        <input type="hidden" name="ref" id="res-ref" value="">
         <input id="res-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="cows@mooboard.co" required>
         <button class="btn" type="submit" id="res-go">Reserve for $15</button>
       </div>
@@ -77,7 +78,7 @@
   <h2 id="res-how-h">How it works</h2>
   <ol class="how">
     <li><h3>Reserve for $15</h3><p>Pick Midnight, Mint Glow, Moonlight, or Sunset for your frame. Your $15 covers shipping.</p></li>
-    <li><h3>We email you when it’s ready</h3><p>Boards start shipping in January. When yours is ready, we email you a link to order.</p></li>
+    <li><h3>We email you when it’s ready</h3><p>We email you when yours is ready to order.</p></li>
     <li><h3>Order for $159 plus tax</h3><p>Shipping and the processing fee are covered, since your $15 already paid for them.</p></li>
   </ol>
 </section>
@@ -116,7 +117,7 @@
   <div class="faq">
     <details><summary>Can I get my $15 back?</summary><p>Yes. It’s refundable until your board ships. Reply to your reservation email, or email support@mooboard.co.</p></details>
     <details><summary>Does the $15 count toward the price?</summary><p>No. It pays for your shipping and the processing fee. When your board is ready, you order for $159 plus tax.</p></details>
-    <details><summary>When does it ship?</summary><p>Boards start shipping in January. When yours is ready, we email you a link to order.</p></details>
+    <details><summary>When does it ship?</summary><p>We email you when yours is ready to order.</p></details>
     <details><summary>Can I reserve more than one?</summary><p>Yes. One reservation is one board, so reserve once for each board you want.</p></details>
     <details><summary>Can I pick my frame color?</summary><p>Yes. You pick Midnight, Mint Glow, Moonlight, or Sunset when you reserve. We hold it for 10 minutes while you check out.</p></details>
     <details><summary>Can I return it?</summary><p>Yes. You have 14 days from delivery. You pay to ship it back, and we refund you once we check the board. <a href="terms/#returns">Returns</a></p></details>

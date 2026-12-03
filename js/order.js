@@ -46,11 +46,15 @@
   var form = $('#lookup'), numIn = $('#o-number'), mailIn = $('#o-email'), go = $('#o-go'), msg = $('#o-msg');
   var result = $('#result'), tracks = $('#tracks'), goWord = go.textContent;
   var clean = function (v) { return String(v || '').replace(/[\s#]/g, '').toUpperCase(); };
-  var tell = function (text) { msg.className = 'link-msg bad'; msg.textContent = text; msg.hidden = !text; };
+  var tell = function (text) { msg.className = text ? 'link-msg bad' : 'link-msg'; msg.textContent = text; };
 
   // ?n= fills the number, never the email
   var pre = clean(q.get('n'));
   if (/^[A-Z0-9-]{1,16}$/.test(pre)) { numIn.value = pre; mailIn.focus(); }
+  if (q.has('n')) {
+    q.delete('n');
+    try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } catch (e) { /* file urls */ }
+  }
 
   var when = function (v) {
     if (v == null || v === '') return '';
@@ -110,8 +114,7 @@
       boards.forEach(function (b) { tracks.appendChild(drawBoard(b, boards.length)); });
     }
     result.hidden = false;
-    try { history.replaceState(null, '', '?n=' + encodeURIComponent(r.number)); } catch (e) { /* file urls */ }
-    result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('#result-h').focus();
   };
 
   form.addEventListener('submit', function (e) {
