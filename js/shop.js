@@ -8,11 +8,10 @@
   // every word this script writes, in one place
   var WORDS = {
     refPop: {
-      tag: 'From a friend',
+      tag: 'You’ve got perks!',
       title: 'You get $10 off',
       body: 'Your friend’s code takes $10 off your mooboard one when you order at full price. Reserve today for $15 and we keep the code with your reservation.',
-      go: 'Reserve for $15',
-      no: 'Not now'
+      go: 'Explore the shop'
     },
     soldOut: 'Sold out',
     allOut: 'Reservations are sold out. Join the waitlist to hear when boards are back.',
@@ -103,14 +102,9 @@
       if (!pop || typeof pop.showModal !== 'function' || sessionStorage.getItem(POP_KEY)) return;
       sessionStorage.setItem(POP_KEY, '1');
       $('#rp-tag').textContent = WORDS.refPop.tag; $('#rp-h').textContent = WORDS.refPop.title; $('#rp-p').textContent = WORDS.refPop.body;
-      var go = $('#rp-go'), no = $('#rp-no');
-      go.textContent = WORDS.refPop.go; no.textContent = WORDS.refPop.no;
-      no.addEventListener('click', function () { pop.close(); });
-      go.addEventListener('click', function () {
-        pop.close();
-        form.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        $('#res-email').focus({ preventScroll: true });
-      });
+      var go = $('#rp-go');
+      go.textContent = WORDS.refPop.go;
+      go.addEventListener('click', function () { pop.close(); });
       pop.showModal();
       go.focus();
     }

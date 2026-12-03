@@ -34,7 +34,7 @@
 <main>
 
 <section class="band shop-hero" aria-labelledby="shop-h">
-  <p class="tag">Reservations open</p>
+  <p class="tag">Reservations now open!</p>
   <h1 id="shop-h">mooboard <span class="one">one</span></h1>
   <p>Put your wall in a good mood.</p>
 
@@ -56,20 +56,18 @@
     <p class="frame-name" id="frame-name" aria-hidden="true">Mint Glow</p>
 
     <div class="offer">
-      <div class="price"><span class="now">$15</span></div>
-      <p class="lede" id="res-lede">Reserve yours for $15. It covers your shipping.</p>
+      <div class="price"><span class="now">$159</span></div>
+      <p class="lede" id="res-lede">Reserve yours for $15 and get free shipping when you order.</p>
       <p class="note-msg" id="res-msg" role="status" aria-live="polite"></p>
       <p class="ref-note" id="ref-note" hidden></p>
       <div class="ask">
-        <label class="sr" for="res-email">Email</label>
         <input type="hidden" name="ref" id="res-ref" value="">
-        <input id="res-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="cows@mooboard.co" required>
-        <button class="btn" type="submit" id="res-go">Reserve for $15</button>
+        <button class="btn" type="submit" id="res-go">Reserve now</button>
       </div>
       <a class="btn ghost" href="../#waitlist" id="res-wait" hidden>Join the waitlist</a>
       <p class="hold">We hold your color for 10 minutes while you check out.</p>
       <div><p class="clock">Reservations close January 31, 11:59 pm ET</p></div>
-      <p class="small">Refundable until your board ships. Tax is added when you order. <a href="terms/#reservations">Terms</a></p>
+      <p class="small">Refundable anytime. <a href="terms/#reservations">Terms</a></p>
     </div>
   </form>
 </section>
@@ -77,20 +75,11 @@
 <section class="sec" aria-labelledby="res-how-h">
   <h2 id="res-how-h">How it works</h2>
   <ol class="how">
-    <li><h3>Reserve for $15</h3><p>Pick Midnight, Mint Glow, Moonlight, or Sunset for your frame. Your $15 covers shipping.</p></li>
-    <li><h3>We email you when it’s ready</h3><p>We email you when yours is ready to order.</p></li>
-    <li><h3>Order for $159 plus tax</h3><p>Shipping and the processing fee are covered, since your $15 already paid for them.</p></li>
+    <li><h3>Reserve for $15</h3><p>Pick the color for your frame. Your $15 will cover shipping!*</p></li>
+    <li><h3>Wait for your email</h3><p>We will email you when your mooboard is ready to order! Once mooboard launches, you get yours before anyone else.</p><p class="expect"><b>Expected: Jan 2027</b></p></li>
+    <li><h3>Place your order</h3><p>Once you get your email, you can place your full order for $159 + taxes and fees. Any referral codes used will save and apply here.</p></li>
   </ol>
-</section>
-
-<section class="sec" aria-labelledby="price-h">
-  <h2 id="price-h">The price</h2>
-  <dl class="prices">
-    <div><dt>mooboard one</dt><dd>$159</dd></div>
-    <div><dt>Shipping<span>Covered by your reservation</span></dt><dd>$15</dd></div>
-    <div><dt>Processing fee<span>Covered by your reservation</span></dt><dd>$5</dd></div>
-  </dl>
-  <p class="packs-note">Taxes not included.<br>Already a VIP? You keep your $30 off until January 31, 2027.</p>
+  <p class="packs-note">* US only. For international purchases, your $15 will be deducted from shipping costs.</p>
 </section>
 
 <section class="gal" aria-labelledby="gal-h">
@@ -126,19 +115,6 @@
   </div>
 </section>
 
-<section class="sec" aria-labelledby="link-h">
-  <div class="relink">
-    <h2 id="link-h">Get your order link</h2>
-    <p>Lost your order link? Enter your email and we’ll send it again. Already ordered? <a href="../order/">Track your order</a></p>
-    <form method="post" action="https://api.mooboard.co/shop/link">
-      <label class="sr" for="link-email">Email</label>
-      <input id="link-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="cows@mooboard.co" required>
-      <button class="btn btn-sm" type="submit">Send my link</button>
-    </form>
-    <p class="link-msg" id="link-msg" role="status" aria-live="polite" hidden></p>
-  </div>
-</section>
-
 <section class="sec" aria-labelledby="dc-h">
   <div class="discord">
     <a href="../discord/" tabindex="-1" aria-hidden="true"><img src="img/email-discord.jpg" width="1200" height="480" loading="lazy" alt=""></a>
@@ -168,7 +144,6 @@
   <h2 id="rp-h"></h2>
   <p id="rp-p"></p>
   <div class="rp-row">
-    <button class="btn ghost" type="button" id="rp-no"></button>
     <button class="btn" type="button" id="rp-go"></button>
   </div>
 </dialog>
