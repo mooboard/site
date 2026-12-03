@@ -2,8 +2,18 @@
 (function () {
   'use strict';
 
+  // reviews stay hidden until the owner turns them on
+  var SHOW_REVIEWS = false;
+
   // every word this script writes, in one place
   var WORDS = {
+    refPop: {
+      tag: 'From a friend',
+      title: 'You get $10 off',
+      body: 'Your friend’s code takes $10 off your mooboard one when you order at full price. Reserve today for $15 and we keep the code with your reservation.',
+      go: 'Reserve for $15',
+      no: 'Not now'
+    },
     soldOut: 'Sold out',
     allOut: 'Reservations are sold out. Join the waitlist to hear when boards are back.',
     waitlist: 'Join the waitlist',
@@ -48,8 +58,8 @@
   $$('[data-r15]').forEach(function (el) { el.hidden = !r15; });
   if (r15 && r15Title) document.title = r15Title;
 
-  // back from stripe, the friend code went with the reservation
-  if (/^cs_/.test(q.get('s') || '')) { try { localStorage.removeItem('moo-ref'); } catch (e) { /* storage off */ } }
+  // reserved, so the friend code went with it
+  if (r15 || /^cs_/.test(q.get('s') || '')) { try { localStorage.removeItem('moo-ref'); } catch (e) { /* storage off */ } }
 
   // the reservation form
   var form = $('#reserve'), bezel = $('#shop-bezel'), name = $('#frame-name');
@@ -83,8 +93,27 @@
       if (err !== 'ref' && err !== 'ref-used' && localStorage.getItem(REF_KEY)) {
         var refNote = $('#ref-note');
         refNote.textContent = WORDS.refSaved; refNote.hidden = false;
+        if (!err) refPop();
       }
     } catch (e) { /* storage off */ }
+
+    // a friend's link opens a note once a visit
+    function refPop() {
+      var pop = $('#ref-pop'), POP_KEY = 'moo-ref-pop';
+      if (!pop || typeof pop.showModal !== 'function' || sessionStorage.getItem(POP_KEY)) return;
+      sessionStorage.setItem(POP_KEY, '1');
+      $('#rp-tag').textContent = WORDS.refPop.tag; $('#rp-h').textContent = WORDS.refPop.title; $('#rp-p').textContent = WORDS.refPop.body;
+      var go = $('#rp-go'), no = $('#rp-no');
+      go.textContent = WORDS.refPop.go; no.textContent = WORDS.refPop.no;
+      no.addEventListener('click', function () { pop.close(); });
+      go.addEventListener('click', function () {
+        pop.close();
+        form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        $('#res-email').focus({ preventScroll: true });
+      });
+      pop.showModal();
+      go.focus();
+    }
 
     // one tap, one checkout
     form.addEventListener('submit', function () {
@@ -175,7 +204,7 @@
   };
 
   var revBox = $('#reviews'), revList = $('#review-list');
-  if (revBox && revList) {
+  if (SHOW_REVIEWS && revBox && revList) {
     getJson('/api/reviews').then(function (r) {
       var list = r && r.ok && Array.isArray(r.reviews) ? r.reviews.filter(function (v) { return v && typeof v.text === 'string'; }) : [];
       if (!list.length) return;

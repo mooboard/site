@@ -43,7 +43,7 @@
 if (/[?&]debug/.test(location.search)) { window.__err = []; addEventListener('error', function (e) { __err.push((e.message || 'load fail') + ' ' + (e.filename || (e.target && (e.target.src || e.target.href)) || '')); }, true); addEventListener('unhandledrejection', function (e) { __err.push('rejection ' + e.reason); }); setTimeout(function () { var o = {}; document.querySelectorAll('main > section, footer').forEach(function (s) { o[s.id || s.className] = Math.round(s.getBoundingClientRect().top + scrollY); }); document.body.setAttribute('data-debug', JSON.stringify({ err: __err, top: o, h: document.documentElement.scrollHeight, w: document.documentElement.scrollWidth })); }, 4000); }</script>
 </head>
 <body class="has-bar">
-<a class="vip-bar" id="vip-bar" href="shop/"><span class="vb-long">🎟️ VIP Passes are here. Get $30 off at launch, and your order ships first.</span><span class="vb-short">🎟️ VIP Passes are here.</span> <b>Become a VIP</b></a>
+<a class="vip-bar" id="vip-bar" href="shop/"><span class="vb-long">Reservations are open. Reserve mooboard one for $15, and your shipping is covered.</span><span class="vb-short">Reservations are open.</span> <b>Reserve</b></a>
 
 <header class="nav" id="nav">
   <button class="logo" id="logo" aria-label="mooboard. Click to moo.">
@@ -252,11 +252,11 @@ if (/[?&]debug/.test(location.search)) { window.__err = []; addEventListener('er
     <div class="bezel" data-frame="teal"><div class="led" id="wl-board"></div></div>
   </div>
   <div class="wl-price" data-reveal>
-    <a class="wl-vip" href="shop/" aria-label="VIP price, $129 instead of $159. Become a VIP">
-      <span class="tag">VIP price</span>
-      <div class="price xl"><span class="now">$129</span><s>$159</s></div>
+    <a class="wl-vip" href="shop/" aria-label="Reserve mooboard one for $15">
+      <span class="tag">Reserve</span>
+      <div class="price xl"><span class="now">$15</span></div>
     </a>
-    <p class="wl-reserve"><a href="shop/">Get a VIP pass for $1 by December 15</a></p>
+    <p class="wl-reserve"><a href="shop/">Reserve yours for $15. It covers your shipping.</a></p>
   </div>
   <form class="wl-form" id="wl-form" data-reveal novalidate>
     <input class="sr" type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -273,17 +273,17 @@ if (/[?&]debug/.test(location.search)) { window.__err = []; addEventListener('er
 
 <dialog class="vip-pop" id="vip-pop" aria-labelledby="vp-h">
   <button class="vp-x" type="button" aria-label="Close" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <span class="vp-tag">VIP Pass 🎟️</span>
+  <span class="vp-tag">Reservations open</span>
   <h2 id="vp-h">Want to be first in line?</h2>
-  <p class="vp-sub">Get a VIP pass for $1.<br>You get perks no one else does.</p>
+  <p class="vp-sub">Reserve mooboard one for $15.<br>It covers your shipping.</p>
   <ul class="perks">
-    <li><i aria-hidden="true">📣</i><b>Hear first</b>We email you about the launch before anyone else.</li>
-    <li><i aria-hidden="true">🏷️</i><b>$30 off</b>Get mooboard one for $129 instead of $159.</li>
-    <li><i aria-hidden="true">📦</i><b>Ships first</b>VIP orders go out before everyone else's.</li>
-    <li><i aria-hidden="true">👑</i><b>VIP Discord</b>A VIP role and a private channel.</li>
+    <li><b>Pick your color</b>Midnight, Mint Glow, Moonlight, or Sunset.</li>
+    <li><b>Shipping covered</b>Your $15 covers shipping and the processing fee.</li>
+    <li><b>We email you</b>You get a link to order when your board is ready.</li>
+    <li><b>Refundable</b>Get your $15 back anytime until your board ships.</li>
   </ul>
-  <a class="btn btn-gold" href="shop/">Become a VIP</a>
-  <div><p class="vp-clock">Passes close December 15, 11:59 pm ET</p></div>
+  <a class="btn btn-gold" href="shop/">Reserve for $15</a>
+  <div><p class="vp-clock">Reservations close January 31, 11:59 pm ET</p></div>
 </dialog>
 
 <footer class="foot">
