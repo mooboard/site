@@ -89,7 +89,8 @@
 
 .how { display: grid; gap: 18px; margin: 34px 0 0; padding: 0; list-style: none; counter-reset: how; }
 .how li { position: relative; padding: 26px 24px 24px; border-radius: 22px; background: #fff; box-shadow: 0 20px 40px -34px rgba(14, 26, 34, .55); counter-increment: how; }
-.how li::before { content: counter(how); display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 14px; border-radius: 50%; background: var(--ink); color: var(--teal); font: 600 22px var(--display); box-shadow: 0 0 22px -4px rgba(119, 237, 215, .7); }
+.how li::before { content: counter(how); display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 14px; border-radius: 50%; background: var(--ink); color: var(--teal); font: 600 22px/1 var(--display); padding-bottom: 1.2px; box-sizing: border-box; box-shadow: 0 0 22px -4px rgba(119, 237, 215, .7); }
+.how li:first-child::before { padding-left: .8px; }   /* the 1 sits left */
 .how h3 { margin: 0 0 4px; font-size: 22px; }
 .how p { margin: 0; color: var(--muted); }
 .how .expect { margin-top: 10px; color: var(--ink); }
@@ -125,6 +126,7 @@
 }
 
 /* the Discord card, the email's last section */
+.sec-last { padding-bottom: clamp(48px, 7vw, 88px); }
 .discord { max-width: 640px; margin: 0 auto; padding: 0 0 32px; border-radius: 28px; background: var(--ink); color: #fff; text-align: center; overflow: hidden; }
 .discord img { width: 100%; height: auto; }
 .discord h2 { margin: 4px 24px 0; font-size: clamp(26px, 3.6vw, 32px); line-height: 1.2; }
