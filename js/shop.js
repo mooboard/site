@@ -25,7 +25,6 @@
       'ref-used': 'Your friend’s $10 off is for a first order only. You can still reserve.',
       checkout: 'Checkout didn’t open. Try again in a minute, or email support@mooboard.co.'
     },
-    linkSent: 'If that email has an order waiting, we just sent you a new link.',
     stars: '{n} out of 5 stars',
     photo: 'Photo from {name}',
     video: 'Video from {name}',
@@ -234,13 +233,12 @@
     });
   }
 
-  // the order link form
-  var linkForm = $('.relink form');
-  if (linkForm) linkForm.action = API + '/shop/link';
-  var linkMsg = $('#link-msg');
-  if (linkMsg && q.get('sent') === '1') {
-    linkMsg.className = 'link-msg ok'; linkMsg.textContent = WORDS.linkSent; linkMsg.hidden = false;
-    linkMsg.closest('section').scrollIntoView({ block: 'center' });
+
+  // the logo's glint starts with the reel
+  var reelImg = $('.shop-hero .led img'), glint = $('.shop-hero .glint');
+  if (reelImg && glint) {
+    var startGlint = function () { glint.classList.add('go'); };
+    if (reelImg.complete) startGlint(); else reelImg.addEventListener('load', startGlint);
   }
 
   // the live board, drawn the way the real one draws it
