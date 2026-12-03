@@ -9,8 +9,8 @@
   var WORDS = {
     refPop: {
       tag: 'You’ve got perks!',
-      title: 'You get $10 off',
-      body: 'Your friend’s code takes $10 off your mooboard one when you order at full price. Reserve today for $15 and we keep the code with your reservation.',
+      title: 'You get $20 off',
+      body: 'Your friend’s code takes $10 off your mooboard one. Reserve today for $15 to get another $10 off, plus free shipping. That’s $20 off in total.',
       go: 'Explore the shop'
     },
     soldOut: 'Sold out',
