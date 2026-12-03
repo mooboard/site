@@ -19,7 +19,11 @@
     linkSent: 'If that email has an order waiting, we just sent you a new link.',
     stars: '{n} out of 5 stars',
     photo: 'Photo from {name}',
-    video: 'Video from {name}'
+    video: 'Video from {name}',
+    media: 'Photos from {name}',
+    play: 'Play video',
+    prev: 'Previous photo',
+    next: 'Next photo'
   };
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -113,6 +117,62 @@
   if (picks.length) showPick(picks.filter(function (i) { return i.checked; })[0]);
 
   // reviews, hidden until there is one
+  var FRAMES = { midnight: 'Midnight', mintglow: 'Mint Glow', moonlight: 'Moonlight', sunset: 'Sunset' };
+
+  // a review's photos and video, one at a time
+  var carousel = function (media, who) {
+    var box = document.createElement('div'); box.className = 'car';
+    box.setAttribute('role', 'region'); box.setAttribute('aria-roledescription', 'carousel');
+    box.setAttribute('aria-label', say(WORDS.media, { name: who }));
+    var track = document.createElement('div'); track.className = 'car-track';
+    media.forEach(function (m, i) {
+      var item = document.createElement('div'); item.className = 'car-item';
+      item.setAttribute('role', 'group'); item.setAttribute('aria-roledescription', 'slide');
+      item.setAttribute('aria-label', (i + 1) + '/' + media.length);
+      if (m.type === 'video') {
+        var vid = document.createElement('video'); vid.src = m.url + '#t=0.1'; vid.preload = 'metadata'; vid.playsInline = true;
+        vid.setAttribute('playsinline', ''); vid.setAttribute('aria-label', say(WORDS.video, { name: who }));
+        var play = document.createElement('button'); play.type = 'button'; play.className = 'car-play'; play.setAttribute('aria-label', WORDS.play);
+        play.addEventListener('click', function () { vid.controls = true; play.hidden = true; vid.play(); });
+        vid.addEventListener('pause', function () { if (vid.ended) { vid.controls = false; play.hidden = false; } });
+        item.appendChild(vid); item.appendChild(play);
+      } else {
+        var img = document.createElement('img'); img.src = m.url; img.loading = 'lazy';
+        img.alt = say(WORDS.photo, { name: who }); img.draggable = false;
+        item.appendChild(img);
+      }
+      track.appendChild(item);
+    });
+    box.appendChild(track);
+    if (media.length < 2) return box;
+
+    box.tabIndex = 0;
+    var count = document.createElement('span'); count.className = 'car-count'; count.setAttribute('aria-hidden', 'true');
+    var prev = document.createElement('button'), next = document.createElement('button');
+    prev.type = next.type = 'button'; prev.className = 'car-prev'; next.className = 'car-next';
+    prev.setAttribute('aria-label', WORDS.prev); next.setAttribute('aria-label', WORDS.next);
+    box.appendChild(count); box.appendChild(prev); box.appendChild(next);
+    var at = function () { return Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); };
+    var go = function (i) {
+      i = Math.max(0, Math.min(media.length - 1, i));
+      track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
+    };
+    var show = function () {
+      var i = at(); count.textContent = (i + 1) + '/' + media.length;
+      prev.disabled = i === 0; next.disabled = i === media.length - 1;
+      $$('video', track).forEach(function (vv, k) { if (!vv.paused && vv.closest('.car-item') !== track.children[i]) vv.pause(); });
+    };
+    prev.addEventListener('click', function () { go(at() - 1); });
+    next.addEventListener('click', function () { go(at() + 1); });
+    track.addEventListener('scroll', show, { passive: true });
+    box.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(at() - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(at() + 1); }
+    });
+    show();
+    return box;
+  };
+
   var revBox = $('#reviews'), revList = $('#review-list');
   if (revBox && revList) {
     getJson('/api/reviews').then(function (r) {
@@ -128,22 +188,16 @@
         for (var i = 0; i < 5; i++) { var st = document.createElement('span'); st.textContent = '★'; if (i >= n) st.className = 'off'; stars.appendChild(st); }
         var text = document.createElement('p'); text.className = 'text'; text.textContent = v.text;
         card.appendChild(stars); card.appendChild(text);
-        var media = (Array.isArray(v.media) ? v.media : []).filter(function (m) { return m && mediaOk(m.url); }).slice(0, 4);
-        if (media.length) {
-          var row = document.createElement('div'); row.className = 'media';
-          media.forEach(function (m) {
-            if (m.type === 'video') {
-              var vid = document.createElement('video'); vid.src = m.url; vid.controls = true; vid.preload = 'metadata'; vid.playsInline = true;
-              vid.setAttribute('aria-label', say(WORDS.video, { name: who })); row.appendChild(vid);
-            } else {
-              var a = document.createElement('a'); a.href = m.url; a.target = '_blank'; a.rel = 'noopener';
-              var img = document.createElement('img'); img.src = m.url; img.loading = 'lazy'; img.alt = say(WORDS.photo, { name: who });
-              a.appendChild(img); row.appendChild(a);
-            }
-          });
-          card.appendChild(row);
+        var media = (Array.isArray(v.media) ? v.media : []).filter(function (m) { return m && mediaOk(m.url); }).slice(0, 8);
+        if (media.length) card.appendChild(carousel(media, who));
+        var by = document.createElement('p'); by.className = 'who';
+        by.appendChild(document.createTextNode(who));
+        var fname = typeof v.frameName === 'string' && v.frameName ? v.frameName.slice(0, 20) : FRAMES[v.frame];
+        if (fname) {
+          var chip = document.createElement('span'); chip.className = 'chip'; chip.textContent = fname;
+          if (FRAMES[v.frame]) chip.setAttribute('data-frame', v.frame);
+          by.appendChild(chip);
         }
-        var by = document.createElement('p'); by.className = 'who'; by.textContent = who;
         card.appendChild(by);
         revList.appendChild(card);
       });
