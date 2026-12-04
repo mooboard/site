@@ -300,12 +300,18 @@
   })();
 
   /* ---------- frame colors ---------- */
+  // the hero's turn in the picked color, once the frames are known
+  function heroTurn(f) {
+    var h = seqs && seqs.hero, c = h && h.spec.colors;
+    if (c) h.recolor(c[f]);
+  }
   // the frame colors, in the order they are shown everywhere: Mint Glow, Sunset, Midnight, Moonlight
   var FRAMES = ['teal', 'orange', 'black', 'white'];
   var CBG = { teal: '#D5F8EF', orange: '#FFE7D6', black: '#E9FBF7', white: '#E3F2EE' };
   var MARK_FRAME = { teal: '#77EDD7', orange: '#FF7A21', black: '#17191C', white: '#FFFFFF' };
   function setHeroFrame(f) {
     $('#hero-bezel').dataset.frame = f;
+    heroTurn(f);
     if ($('#ctl-bezel')) $('#ctl-bezel').dataset.frame = f;
     if (controls) controls.setFrame(f);
     $('.hero .stage').dataset.frame = f;
@@ -924,7 +930,7 @@
     new Promise(function (res) { if (document.readyState === 'complete') res(); else addEventListener('load', res); }),
     document.fonts ? document.fonts.ready : null
   ]));
-  var boot = busy(ANIM && window.MooSeq ? window.MooSeq.load().then(function (s) { seqs = s; }) : Promise.resolve());
+  var boot = busy(ANIM && window.MooSeq ? window.MooSeq.load().then(function (s) { seqs = s; heroTurn($('#hero-bezel').dataset.frame); }) : Promise.resolve());
   // with a sequence or without, the story board follows the scroll from here
   boot.then(attachStory, attachStory);
   boot.then(function () {

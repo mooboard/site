@@ -64,8 +64,16 @@
         img.retried = true; setTimeout(function () { img.src = self.url(i) + '?r=1'; }, 400);
       };
     });
-    img.src = this.url(i); this.reqs[i] = img;
+    img.dir = this.spec.dir; img.src = this.url(i); this.reqs[i] = img;
     return img.p;
+  };
+  // another frame color: the same turn from its own folder + the shown frames stay until their copies land
+  Seq.prototype.recolor = function (dir) {
+    if (!dir || dir === this.spec.dir) return;
+    this.spec = Object.assign({}, this.spec, { dir: dir });
+    this.reqs = new Array(this.n);
+    this.load(this.want);
+    if (this.pump) { this.at = 0; this.pump(); }
   };
   // the poster: the first frame at 480 px, drawn until real frames arrive and read for the section tint
   Seq.prototype.loadPoster = function () {
@@ -136,8 +144,12 @@
     }
   };
   Seq.prototype.draw = function () {
-    var i = this.want, j = -1;
-    for (var d = 0; d < this.n; d++) { if (this.ok[i - d]) { j = i - d; break; } if (this.ok[i + d]) { j = i + d; break; } }
+    var i = this.want, j = -1, dir = this.spec.dir, self = this;
+    // the nearest frame in this color, else the nearest at all
+    var has = function (k, any) { return self.ok[k] && (any || self.imgs[k].dir === dir); };
+    for (var pass = 0; pass < 2 && j < 0; pass++) {
+      for (var d = 0; d < this.n; d++) { if (has(i - d, pass)) { j = i - d; break; } if (has(i + d, pass)) { j = i + d; break; } }
+    }
     // the poster is the first frame, so it reports frame 0 (the live board never shows over it)
     var img = j >= 0 ? this.imgs[j] : this.poster, fi = j >= 0 ? j : 0;
     if (!img || !this.cv.clientWidth) return;

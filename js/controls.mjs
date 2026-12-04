@@ -1,6 +1,6 @@
 /* mooboard controls: the "press it" section. The board's top and bottom up close in 3D (assets/3d/board.glb) with a
    tap target on every control, and a live board beside it doing what that control does. The caps press, the wheel
-   turns, the mic switch slides. Without WebGL the targets sit in a plain row. three.js and the viewer's model reader
+   turns. Without WebGL the targets sit in a plain row. three.js and the viewer's model reader
    come in by the page's import map. Every word this section shows is in TEXT below. */
 
 // all the words, in one place
@@ -10,11 +10,10 @@ export const TEXT = {
   prevSong: 'Back a song', nextSong: 'Next song', paused: 'Paused', playing: 'Playing',
   prevScreen: 'Back a screen', nextScreen: 'Next screen', held: 'Holding this screen', moving: 'Screens moving again',
   home: 'Back to the clock', wheel: 'Scrolling screens',
-  mic: 'Hears the music', micOff: 'Mics off', micOn: 'Mics on',
-  speaker: 'Alarms, timers, and chimes', reset: 'Restarting',
+  reset: 'Restarting',
   label: {
     prev: 'Back', play: 'Play or pause', next: 'Next', boot: 'Home', wheel: 'Scroll wheel',
-    mic: 'Mic', speaker: 'Speaker', micSwitch: 'Mic switch', reset: 'Restart',
+    reset: 'Restart',
   },
 };
 
@@ -23,9 +22,6 @@ const SVG = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stro
 const GLYPH = {
   prev: '\u25C0\uFE0E', play: '\u23EF\uFE0E', next: '\u25B6\uFE0E', boot: '\u25CF', reset: '\u21BB',
   wheel: SVG('<path d="M7 8l-4 4 4 4M17 8l4 4-4 4M3 12h18"/>'),
-  mic: SVG('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
-  speaker: SVG('<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>'),
-  micSwitch: SVG('<rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="16" cy="12" r="2.2" fill="currentColor"/>'),
 };
 const FOV = 22;
 const SCREENS = ['time', 'weather', 'song', 'art', 'calendar', 'score'];
@@ -36,13 +32,12 @@ const PARTS = {
   next: { node: 'cap_next', view: 'top', press: [0, -1, 0] },
   boot: { node: 'cap_boot', view: 'top', press: [0, -1, 0] },
   // the wheel's 40 ridges repeat every 9 degrees, and the model keeps only its outside
-  wheel: { node: 'wheel', view: 'top', turn: [223.5, 58.8, -16.5], pitch: Math.PI / 20 },
+  wheel: { node: 'wheel', view: 'top', turn: [223.5, 60.9, -14.9], pitch: Math.PI / 20 },
   reset: { node: 'cap_reset', view: 'bottom', press: [0, 1, 0] },
-  micSwitch: { node: 'mic_switch', view: 'bottom', slide: 1.5 },
-  // the holes on the bottom wall (y -67.3, facing down)
-  mic: { at: [[173.85, -67.3, -8], [232.55, -67.3, -8]], view: 'bottom' },
-  speaker: { at: [[209.2, -67.3, -13.3]], view: 'bottom' },
 };
+
+// parts each view keeps in frame besides the controls
+const SHOWN = { bottom: ['usb_c', 'light_pipes'] };
 
 // ---- sounds, made on the spot (a tap is the only thing that plays one) ----
 let ac = null;
@@ -70,7 +65,6 @@ function tone(t, f, gain, len) {
 }
 const SOUND = {
   // the find-my-board cowbell climb
-  speaker() { const a = audio(); if (!a) return; const t = a.currentTime + 0.02; [523, 659, 784, 1047].forEach((f, i) => bell(t + i * 0.16, f, 0.12)); },
   // the startup sound, two notes up
   reset() { const a = audio(); if (!a) return; const t = a.currentTime + 0.6; tone(t, 587, 0.12, 0.5); tone(t + 0.18, 880, 0.12, 0.8); },
   click() { const a = audio(); if (!a) return; tone(a.currentTime, 1800, 0.025, 0.04); },
@@ -80,7 +74,7 @@ export async function start(o) {
   const { stage, canvas, board, caption, viewBtns, reduced, frame } = o;
   const M = () => window.MooMusic;
   const music = () => { const m = M(); return !!(m && m.ready && m.ready() && m.playing()); };
-  let held = false, micOff = false, mine = false, capTimer = 0;
+  let held = false, mine = false, capTimer = 0;
 
   function say(s) {
     caption.textContent = s;
@@ -106,9 +100,6 @@ export async function start(o) {
     },
     boot() { board.go('time'); say(TEXT.home); },
     wheel(dir) { say(screen(dir || 1) || TEXT.wheel); },
-    mic() { board.go('vis'); say(micOff ? TEXT.micOff : TEXT.mic); },
-    micSwitch() { micOff = !micOff; board.micOff = micOff; board.go('vis'); say(micOff ? TEXT.micOff : TEXT.micOn); },
-    speaker() { SOUND.speaker(); board.moo(); say(TEXT.speaker); },
     reset() {
       SOUND.reset(); say(TEXT.reset);
       board.el.classList.add('off');
@@ -116,7 +107,7 @@ export async function start(o) {
     },
   };
 
-  // the tap targets, one per control (two for the mic's two holes)
+  // the tap targets, one per control
   const hots = [];
   for (const name of Object.keys(PARTS)) {
     const n = PARTS[name].at ? PARTS[name].at.length : 1;
@@ -203,10 +194,10 @@ export async function start(o) {
     if (face) face.traverse((m) => { if (m.isMesh) m.material = new THREE.MeshStandardMaterial({ color: 0x111314, roughness: 0.5 }); });
     for (const n of ['rail', 'hook_l', 'hook_r']) { const x = root.getObjectByName(n); if (x) x.visible = false; }
     const byName = (n) => mats.find((m) => m.name === n);
-    const frameMat = byName('frame'), buttons = byName('buttons'), feet = byName('feet');
+    const frameMat = byName('frame'), buttons = byName('buttons'), feet = byName('feet'), icons = byName('icons');
     function setFrame(name) {
       const f = V.FINISH[name] || V.FINISH.teal;
-      for (const m of [frameMat, buttons]) if (m) {
+      for (const m of [frameMat]) if (m) {
         m.color.set(f.color); m.roughness = f.rough; m.metalness = f.metal || 0;
         const glass = f.opacity != null && f.opacity < 1;
         m.transparent = glass; m.opacity = glass ? f.opacity : 1; m.depthWrite = !glass;
@@ -214,7 +205,9 @@ export async function start(o) {
       }
       dirty = true;
     }
-    if (feet) { feet.color.set(V.RAILS.black.color); feet.roughness = V.RAILS.black.rough; }
+    // caps, wheel, lid, and feet in black petg, white icons on the caps
+    for (const m of [feet, buttons]) if (m) { m.color.set(V.RAILS.black.color); m.roughness = V.RAILS.black.rough; m.metalness = 0; }
+    if (icons) icons.color.set(V.RAILS.black.icon);
     V.lightEdges(root, ['frame', 'buttons']);
 
     // each moving part from where it rests
@@ -246,6 +239,12 @@ export async function start(o) {
     // the two views: the top wall from the front and above, the bottom wall from the front and below
     function aim(view) {
       const pts = hots.filter((h) => PARTS[h.name].view === view).map((h) => rest[h.name + h.k]).filter(Boolean);
+      // the bottom also frames the port and the lights
+      for (const n of SHOWN[view] || []) {
+        const node = root.getObjectByName(n); if (!node) continue;
+        const bx = new THREE.Box3().setFromObject(node), c = bx.getCenter(new THREE.Vector3());
+        c.y = view === 'top' ? bx.max.y : bx.min.y; pts.push(c);
+      }
       const box = new THREE.Box3().setFromPoints(pts), mid = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
       const top = view === 'top';
       return { t: [mid.x, mid.y, mid.z + (top ? 2 : 1)], az: top ? 0.22 : 0.16, el: top ? 0.88 : -0.86, span: Math.max(size.x, 40) + 24 };
