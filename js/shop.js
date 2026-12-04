@@ -127,7 +127,7 @@
       var left = picks.filter(function (i) { return !i.disabled; });
       if (!left.length) {
         $('#res-lede').textContent = WORDS.allOut;
-        $('.ask', form).hidden = true; $('.hold', form).hidden = true; $('.clock', form).hidden = true; $('.small', form).hidden = true; $('#res-wait').hidden = false;
+        $('.ask', form).hidden = true; $('.clock', form).hidden = true; $('.small', form).hidden = true; $('#res-wait').hidden = false;
         picks.forEach(function (i) { i.checked = false; });
         if (name) name.hidden = true;
         $$('[data-reserve]').forEach(function (a) { a.textContent = a.hasAttribute('data-short') ? WORDS.waitlistShort : WORDS.waitlist; a.href = '../#waitlist'; });
