@@ -51,6 +51,11 @@
 .sw[data-frame="teal"] { background: linear-gradient(135deg, rgba(170, 248, 232, .95), rgba(119, 237, 215, .6)); }
 .frame-name { margin: 10px 0 0; font: 800 13px/1.4 var(--body); letter-spacing: .06em; text-transform: uppercase; color: rgba(255, 255, 255, .6); }
 
+/* the bar stays, its button shows once the big one scrolls off */
+.top-stick { position: sticky; top: 0; z-index: 5; }
+.top-stick .btn { transition: opacity .25s, transform .25s, visibility .25s; }
+.top-stick .btn.away { opacity: 0; visibility: hidden; transform: translateY(-6px); }
+
 /* ---------- the hero ---------- */
 .shop-hero { --glow: 119, 237, 215; padding-bottom: clamp(56px, 9vw, 110px); }
 .shop-hero::after {
@@ -174,6 +179,18 @@
 .offer .ask .btn { flex: none; margin-top: 0; }
 .offer .ask .btn:disabled { opacity: .65; cursor: progress; transform: none; }
 @media (max-width: 520px) { .offer .ask .btn { flex: 1 1 100%; } }
+/* phones: the hero down to its button fits the screen */
+@media (max-width: 699px) {
+  .band.shop-hero { padding-top: clamp(14px, 3.5svh, 40px); }
+  .band.shop-hero h1 { font-size: clamp(36px, 6svh, 52px); }
+  .band.shop-hero > p:not(.tag):not(.frame-name) { margin-top: clamp(6px, 1.2svh, 14px); font-size: clamp(19px, 3.2svh, 25px); }
+  .shop-hero .stage { margin-top: clamp(12px, 2.8svh, 28px); }
+  .shop-hero .floor { height: clamp(10px, 2.4svh, 30px); }
+  .reserve .swatches { margin-top: clamp(8px, 1.8svh, 26px); }
+  .offer { margin-top: clamp(8px, 1.8svh, 36px); }
+  .price .now { font-size: clamp(48px, 8.5svh, 72px); }
+  .band .offer .lede { margin-top: clamp(6px, 1.2svh, 14px); }
+}
 .band .offer .hold { margin-top: 14px; max-width: 52ch; font: 700 15px/1.45 var(--body); color: rgba(255, 255, 255, .78); }
 .band .offer .note-msg, .band .offer .ref-note { max-width: 44ch; margin-top: 16px; padding: 10px 16px; border-radius: 14px; font: 800 15px/1.45 var(--body); }
 .band .offer .note-msg:empty { margin: 0; padding: 0; }

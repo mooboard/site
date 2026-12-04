@@ -270,4 +270,18 @@
     strip.addEventListener('pointermove', function (e) { if (drag) strip.scrollLeft = drag.from - (e.clientX - drag.x); });
     ['pointerup', 'pointercancel'].forEach(function (ev) { strip.addEventListener(ev, function () { drag = null; strip.classList.remove('drag'); }); });
   }
+
+  // the top button shows once the big one is off screen
+  (function () {
+    var top = document.querySelector('.top-stick [data-reserve]'), big = document.getElementById('res-go');
+    if (!top || !big) return;
+    var bar = document.querySelector('.top-stick'), wait = false;
+    function check() {
+      wait = false;
+      top.classList.toggle('away', big.getBoundingClientRect().bottom > bar.offsetHeight);
+    }
+    check();
+    window.addEventListener('scroll', function () { if (!wait) { wait = true; requestAnimationFrame(check); } }, { passive: true });
+    window.addEventListener('resize', check);
+  })();
 })();
