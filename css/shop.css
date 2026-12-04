@@ -179,18 +179,6 @@
 .offer .ask .btn { flex: none; margin-top: 0; }
 .offer .ask .btn:disabled { opacity: .65; cursor: progress; transform: none; }
 @media (max-width: 520px) { .offer .ask .btn { flex: 1 1 100%; } }
-/* phones: the hero down to its button fits the screen */
-@media (max-width: 699px) {
-  .band.shop-hero { padding-top: clamp(14px, 3.5svh, 40px); }
-  .band.shop-hero h1 { font-size: clamp(36px, 6svh, 52px); }
-  .band.shop-hero > p:not(.tag):not(.frame-name) { margin-top: clamp(6px, 1.2svh, 14px); font-size: clamp(19px, 3.2svh, 25px); }
-  .shop-hero .stage { margin-top: clamp(12px, 2.8svh, 28px); }
-  .shop-hero .floor { height: clamp(10px, 2.4svh, 30px); }
-  .reserve .swatches { margin-top: clamp(8px, 1.8svh, 26px); }
-  .offer { margin-top: clamp(8px, 1.8svh, 36px); }
-  .price .now { font-size: clamp(48px, 8.5svh, 72px); }
-  .band .offer .lede { margin-top: clamp(6px, 1.2svh, 14px); }
-}
 .band .offer .hold { margin-top: 14px; max-width: 52ch; font: 700 15px/1.45 var(--body); color: rgba(255, 255, 255, .78); }
 .band .offer .note-msg, .band .offer .ref-note { max-width: 44ch; margin-top: 16px; padding: 10px 16px; border-radius: 14px; font: 800 15px/1.45 var(--body); }
 .band .offer .note-msg:empty { margin: 0; padding: 0; }
@@ -313,3 +301,22 @@
 .rp-row .btn:hover, .rp-row .btn:focus-visible { transform: none; outline: none; box-shadow: 0 0 0 3px rgba(119, 237, 215, .3), 0 0 36px 6px rgba(119, 237, 215, .5), inset 0 -3px 0 rgba(0, 0, 0, .12); }   /* glow all around */
 .rp-row .btn.ghost { background: rgba(255, 255, 255, .1); color: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, .25) inset; }
 @media (prefers-reduced-motion: reduce) { .ref-pop[open] { animation: none; } }
+
+/* phones: the whole hero fits the first screen */
+@media (max-width: 699px) {
+  .band.shop-hero { padding-top: clamp(10px, 2.4svh, 32px); padding-bottom: clamp(14px, 3svh, 40px); }
+  .band.shop-hero h1 { font-size: clamp(32px, 5.4svh, 50px); }
+  .band.shop-hero > p:not(.tag):not(.frame-name) { margin-top: clamp(4px, 1svh, 12px); font-size: clamp(17px, 2.8svh, 24px); }
+  .shop-hero .stage { margin-top: clamp(10px, 2svh, 26px); }
+  .shop-hero .floor { height: clamp(8px, 1.8svh, 26px); }
+  .reserve .swatches { margin-top: clamp(4px, 1svh, 20px); }
+  .frame-name { margin-top: clamp(4px, .9svh, 10px); font-size: 12px; }
+  .offer { margin-top: clamp(4px, 1.2svh, 28px); }
+  .price .now { font-size: clamp(42px, 7svh, 68px); }
+  .band .offer .lede { margin-top: clamp(4px, 1svh, 12px); font-size: clamp(15px, 2.2svh, 19px); }
+  .offer .ask { margin-top: clamp(10px, 2svh, 24px); }
+  .offer .ask .btn { min-height: 0; padding-top: clamp(10px, 1.8svh, 18px); padding-bottom: clamp(10px, 1.8svh, 18px); }
+  .band .offer .hold { margin-top: clamp(8px, 1.4svh, 14px); font-size: clamp(13px, 1.9svh, 15px); }
+  .band .offer .clock { margin-top: clamp(8px, 1.6svh, 22px); }
+  .band .offer .small { margin-top: clamp(6px, 1.2svh, 16px); font-size: 13px; }
+}
