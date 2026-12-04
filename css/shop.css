@@ -313,7 +313,7 @@
   .frame-name { margin-top: clamp(4px, .9svh, 10px); font-size: 12px; }
   .offer { margin-top: clamp(4px, 1.2svh, 28px); }
   .price .now { font-size: clamp(42px, 7svh, 68px); }
-  .band .offer .lede { margin-top: clamp(4px, 1svh, 12px); font-size: clamp(15px, 2.2svh, 19px); }
+  .band .offer .lede { margin-top: clamp(8px, 1.4svh, 14px); font-size: clamp(15px, 2.2svh, 19px); }
   .offer .ask { margin-top: clamp(10px, 2svh, 24px); }
   .offer .ask .btn { min-height: 0; padding-top: clamp(10px, 1.8svh, 18px); padding-bottom: clamp(10px, 1.8svh, 18px); }
   .band .offer .hold { margin-top: clamp(8px, 1.4svh, 14px); font-size: clamp(13px, 1.9svh, 15px); }
