@@ -26,9 +26,26 @@
     this.section = section; this.spec = spec; this.n = spec.frames;
     this.cv = $('.seq-canvas', section); this.ctx = this.cv.getContext('2d');
     // imgs holds the image drawn for each frame, reqs each frame's request at the current tier
-    this.imgs = new Array(this.n); this.ok = new Uint8Array(this.n); this.reqs = new Array(this.n); this.want = 0; this.poster = null;
+    // one bank of frames per frame color; imgs and ok are the bank on screen
+    this.banks = {}; this.shown = spec.dir; this.want = 0; this.poster = null;
+    var b = this.bank(spec.dir); this.imgs = b.imgs; this.ok = b.ok;
     this.tier = this.pickTier();
   }
+  Seq.prototype.bank = function (dir) {
+    return this.banks[dir] || (this.banks[dir] = { imgs: new Array(this.n), ok: new Uint8Array(this.n), reqs: new Array(this.n) });
+  };
+  // a color shows once its coarse scrub (every 8th frame) is in, so two colors never mix on screen
+  Seq.prototype.ready = function (dir) {
+    var b = this.banks[dir];
+    if (!b) return false;
+    for (var i = 0; i < this.n; i += 8) if (!b.ok[i]) return false;
+    return true;
+  };
+  Seq.prototype.show = function (dir) {
+    var b = this.bank(dir);
+    this.shown = dir; this.imgs = b.imgs; this.ok = b.ok; this.drawn = -1; this.warmed = -1;
+    this.draw(); this.warm();
+  };
   // Which frame size to fetch, looked at again when the window grows (never stepped down): the full size unless this is
   // a phone or small tablet whose canvas would draw the frame at no more than ~1.4x the 960 px rendition (a 390 px
   // phone at dpr 2 draws it 1209 px wide).
@@ -46,32 +63,34 @@
     return 'renders/' + s.dir + (this.tier < s.width ? '/' + this.tier : '') + '/' + pad(i + 1, s.pad || 4) + '.' + (s.ext || 'webp');
   };
   Seq.prototype.load = function (i) {
-    var self = this;
-    if (this.reqs[i]) return this.reqs[i].p;
+    var self = this, dir = this.spec.dir, b = this.bank(dir), u = this.url(i);
+    if (b.reqs[i]) return b.reqs[i].p;
     var img = new Image(); img.decoding = 'async';
     img.p = new Promise(function (res) {
       img.onload = function () {
         // a late frame from before the window grew never replaces its bigger copy
-        if (self.ok[i] && self.imgs[i].naturalWidth > img.naturalWidth) return res(true);
+        if (b.ok[i] && b.imgs[i].naturalWidth > img.naturalWidth) return res(true);
+        b.imgs[i] = img; b.ok[i] = 1; res(true);
+        // a color still loading takes over once its coarse scrub is in
+        if (dir !== self.shown) { if (dir === self.spec.dir && self.ready(dir)) self.show(dir); return; }
         var on = self.drawn;
-        self.imgs[i] = img; self.ok[i] = 1; res(true);
         // repainted when it beats what is on screen: the poster, a frame further from the wanted one or its smaller copy
         if (!(on >= 0) || on === i || Math.abs(i - self.want) < Math.abs(on - self.want)) { self.drawn = -1; self.draw(); self.warm(); }
       };
       img.onerror = function () {
         // a frame that failed twice is let go, so a later pass asks for it again
-        if (img.retried) { if (self.reqs[i] === img) self.reqs[i] = null; return res(false); }
-        img.retried = true; setTimeout(function () { img.src = self.url(i) + '?r=1'; }, 400);
+        if (img.retried) { if (b.reqs[i] === img) b.reqs[i] = null; return res(false); }
+        img.retried = true; setTimeout(function () { img.src = u + '?r=1'; }, 400);
       };
     });
-    img.dir = this.spec.dir; img.src = this.url(i); this.reqs[i] = img;
+    img.src = u; b.reqs[i] = img;
     return img.p;
   };
   // another frame color: the same turn from its own folder + the shown frames stay until their copies land
   Seq.prototype.recolor = function (dir) {
     if (!dir || dir === this.spec.dir) return;
     this.spec = Object.assign({}, this.spec, { dir: dir });
-    this.reqs = new Array(this.n);
+    if (this.ready(dir)) this.show(dir);
     this.load(this.want);
     if (this.pump) { this.at = 0; this.pump(); }
   };
@@ -122,7 +141,7 @@
   Seq.prototype.grow = function () {
     var t = this.pickTier();
     if (t <= this.tier) return;
-    this.tier = t; this.reqs = new Array(this.n);
+    this.tier = t; this.bank(this.spec.dir).reqs = new Array(this.n);
     if (this.pump) { this.at = 0; this.pump(); }
   };
   // The canvas backing: the screen's pixels, but never much past the frames' own (a 1600 px frame on a 1440 px window
@@ -144,12 +163,8 @@
     }
   };
   Seq.prototype.draw = function () {
-    var i = this.want, j = -1, dir = this.spec.dir, self = this;
-    // the nearest frame in this color, else the nearest at all
-    var has = function (k, any) { return self.ok[k] && (any || self.imgs[k].dir === dir); };
-    for (var pass = 0; pass < 2 && j < 0; pass++) {
-      for (var d = 0; d < this.n; d++) { if (has(i - d, pass)) { j = i - d; break; } if (has(i + d, pass)) { j = i + d; break; } }
-    }
+    var i = this.want, j = -1;
+    for (var d = 0; d < this.n; d++) { if (this.ok[i - d]) { j = i - d; break; } if (this.ok[i + d]) { j = i + d; break; } }
     // the poster is the first frame, so it reports frame 0 (the live board never shows over it)
     var img = j >= 0 ? this.imgs[j] : this.poster, fi = j >= 0 ? j : 0;
     if (!img || !this.cv.clientWidth) return;
