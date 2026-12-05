@@ -10,16 +10,16 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 // the four frames (sRGB), as the model's README gives them; the site's names for them on the left
 export const FINISH = {
-  teal: { color: '#96DCB9', rough: 0.3, metal: 0.18 },                                   // Mint Glow, PLA Silk+ Mint
-  orange: { color: '#F2762E', rough: 0.5 },                                                  // Sunset
-  black: { color: '#262B30', rough: 0.6 },                                                   // Midnight
-  white: { color: '#EEF1EE', rough: 0.55 },                                                  // Moonlight
+  teal: { color: '#96DCB9', rough: 0.3, metal: 0.18, icon: '#1F2023' },                 // Mint Glow, PLA Silk+ Mint
+  orange: { color: '#F2762E', rough: 0.5, icon: '#1F2023' },                                // Sunset
+  black: { color: '#262B30', rough: 0.6, icon: '#E6E8E6' },                                 // Midnight
+  white: { color: '#EEF1EE', rough: 0.55, icon: '#1F2023' },                                // Moonlight
 };
-// the parts: caps, wheel, lid, hooks, rail, and feet in black or white petg
-// + felt follows + icons in the other color
+// caps and wheel match the frame, the bay and lid are always black
+// hooks, rail, and feet in black or white petg + felt follows
 export const RAILS = {
-  black: { color: '#1F2023', rough: 0.82, felt: null, icon: '#E6E8E6' },
-  white: { color: '#F2F2EF', rough: 0.82, felt: '#ECEAE4', icon: '#1F2023' },
+  black: { color: '#1F2023', rough: 0.82, felt: null },
+  white: { color: '#F2F2EF', rough: 0.82, felt: '#ECEAE4' },
 };
 const SPIN = 0.12;                 // rad/s: one turn in about 52 s
 const HOME = { az: -0.42, pol: 1.50098 };  // front left, 4 degrees above
@@ -181,15 +181,14 @@ export async function start(o) {
   if (dot) { dot.emissive = new THREE.Color('#3aa8ff'); dot.emissiveIntensity = 0.9; }
   const rail = mats.find((m) => m.name === 'rail');
   const felt = mats.find((m) => m.name === 'felt');
-  // caps, wheel, lid, and feet follow the parts pick
+  // hooks, rail, and feet follow the parts pick
   const buttons = mats.find((m) => m.name === 'buttons');
   const feet = mats.find((m) => m.name === 'feet');
   const icons = mats.find((m) => m.name === 'icons');
   const feltDark = felt ? felt.color.clone() : null;
   function setRail(name) {
     const r = RAILS[name] || RAILS.black;
-    for (const m of [rail, feet, buttons]) if (m) { m.color.set(r.color); m.roughness = r.rough; m.metalness = 0; }
-    if (icons) icons.color.set(r.icon);
+    for (const m of [rail, feet]) if (m) { m.color.set(r.color); m.roughness = r.rough; m.metalness = 0; }
     if (felt) { if (r.felt) felt.color.set(r.felt); else felt.color.copy(feltDark); }
     dirty = true;
   }
@@ -197,7 +196,8 @@ export async function start(o) {
   function setFrame(name) {
     const f = FINISH[name] || FINISH.teal;
     if (!frameMat) return;
-    for (const m of [frameMat]) if (m) {
+    if (icons) icons.color.set(f.icon);
+    for (const m of [frameMat, buttons]) if (m) {
       m.color.set(f.color); m.roughness = f.rough; m.metalness = f.metal || 0;
       const glass = f.opacity != null && f.opacity < 1;
       m.transparent = glass; m.opacity = glass ? f.opacity : 1; m.depthWrite = !glass;

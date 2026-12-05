@@ -197,7 +197,8 @@ export async function start(o) {
     const frameMat = byName('frame'), buttons = byName('buttons'), feet = byName('feet'), icons = byName('icons');
     function setFrame(name) {
       const f = V.FINISH[name] || V.FINISH.teal;
-      for (const m of [frameMat]) if (m) {
+      if (icons) icons.color.set(f.icon);
+      for (const m of [frameMat, buttons]) if (m) {
         m.color.set(f.color); m.roughness = f.rough; m.metalness = f.metal || 0;
         const glass = f.opacity != null && f.opacity < 1;
         m.transparent = glass; m.opacity = glass ? f.opacity : 1; m.depthWrite = !glass;
@@ -205,9 +206,8 @@ export async function start(o) {
       }
       dirty = true;
     }
-    // caps, wheel, lid, and feet in black petg, white icons on the caps
-    for (const m of [feet, buttons]) if (m) { m.color.set(V.RAILS.black.color); m.roughness = V.RAILS.black.rough; m.metalness = 0; }
-    if (icons) icons.color.set(V.RAILS.black.icon);
+    // feet in black petg, caps and wheel match the frame
+    if (feet) { feet.color.set(V.RAILS.black.color); feet.roughness = V.RAILS.black.rough; feet.metalness = 0; }
     V.lightEdges(root, ['frame', 'buttons']);
 
     // each moving part from where it rests
