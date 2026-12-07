@@ -187,14 +187,54 @@
     }
     var ctx = this.ctx;
     ctx.clearRect(0, 0, cw, ch);
-    if (y0 > 0) ctx.drawImage(img, 0, 0, iw, 1, x0, 0, w, y0 + 1);
-    if (y0 + h < ch) ctx.drawImage(img, 0, ih - 1, iw, 1, x0, y0 + h - 1, w, ch - y0 - h + 1);
-    ctx.drawImage(img, x0, y0, w, h);
+    var ed = (y0 > 0 || y0 + h < ch) && edges(img), fh = Math.round(h * FADE);
+    if (!ed) {
+      if (y0 > 0) ctx.drawImage(img, 0, 0, iw, 1, x0, 0, w, y0 + 1);
+      if (y0 + h < ch) ctx.drawImage(img, 0, ih - 1, iw, 1, x0, y0 + h - 1, w, ch - y0 - h + 1);
+      ctx.drawImage(img, x0, y0, w, h);
+    } else {
+      // above and below the frame: the wall and floor colors, and the frame's edges fade into them
+      ctx.drawImage(img, x0, y0, w, h);
+      if (y0 > 0) { ctx.drawImage(ed.top, 0, 0, EB, 1, x0, 0, w, y0 + 1); ctx.drawImage(ed.top, 0, 0, EB, EF, x0, y0, w, fh); }
+      if (y0 + h < ch) { ctx.drawImage(ed.bot, 0, 0, EB, EF, x0, y0 + h - fh, w, fh); ctx.drawImage(ed.bot, 0, EF - 1, EB, 1, x0, y0 + h - 1, w, ch - y0 - h + 1); }
+    }
     var q = this.cv.clientWidth / cw;
     this.rect = { x: x0 * q, y: y0 * q, w: w * q, h: h * q };
     if (this.onDraw) this.onDraw(fi);
   };
   Seq.prototype.redraw = function () { this.grow(); this.drawn = -1; this.draw(); };
+
+  // a frame's wall and floor colors for screens taller than the frame: each of EB column groups of its top and bottom
+  // rows, as a median so a thin cable or a shadow edge never streaks, in an EB x EF strip whose alpha ramps to the edge
+  var EB = 32, EF = 16, ER = 6, FADE = 0.12;
+  function edges(img) {
+    if (img.edges !== undefined) return img.edges;
+    img.edges = null;
+    try {
+      var iw = img.naturalWidth, ih = img.naturalHeight;
+      var c = document.createElement('canvas'); c.width = iw; c.height = ER * 2;
+      var x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(img, 0, 0, iw, ER, 0, 0, iw, ER); x.drawImage(img, 0, ih - ER, iw, ER, 0, ER, iw, ER);
+      var d = x.getImageData(0, 0, iw, ER * 2).data;
+      var strip = function (row0, down) {
+        var o = document.createElement('canvas'); o.width = EB; o.height = EF;
+        var ox = o.getContext('2d'), od = ox.createImageData(EB, EF);
+        for (var b = 0; b < EB; b++) {
+          var a = Math.floor(b * iw / EB), e = Math.floor((b + 1) * iw / EB), ch = [[], [], []];
+          for (var r = row0; r < row0 + ER; r++) for (var px = a; px < e; px++) { var k = (r * iw + px) * 4; ch[0].push(d[k]); ch[1].push(d[k + 1]); ch[2].push(d[k + 2]); }
+          var med = ch.map(function (v) { v.sort(function (p, q) { return p - q; }); return v[v.length >> 1]; });
+          for (var y = 0; y < EF; y++) {
+            var i = (y * EB + b) * 4, t = down ? y / (EF - 1) : 1 - y / (EF - 1);
+            od.data[i] = med[0]; od.data[i + 1] = med[1]; od.data[i + 2] = med[2];
+            od.data[i + 3] = Math.round(255 * t * t * (3 - 2 * t));
+          }
+        }
+        ox.putImageData(od, 0, 0); return o;
+      };
+      img.edges = { top: strip(0, false), bot: strip(ER, true) };
+    } catch (e) { /* keep the stretched rows */ }
+    return img.edges;
+  }
 
   function tint(section, img) {
     try {
