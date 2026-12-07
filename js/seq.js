@@ -187,8 +187,10 @@
     }
     var ctx = this.ctx;
     ctx.clearRect(0, 0, cw, ch);
-    var ed = (y0 > 0 || y0 + h < ch) && edges(img), fh = Math.round(h * FADE);
-    if (!ed) {
+    var ed = edges(img), fh = Math.round(h * FADE);
+    // behind the pinned canvas (the strip a phone shows when its address bar hides): the floor color
+    if (ed && ed.floor !== this.floor && this.spec.tint !== false) { this.floor = ed.floor; this.section.style.backgroundColor = ed.floor; }
+    if (!ed || (y0 <= 0 && y0 + h >= ch)) {
       if (y0 > 0) ctx.drawImage(img, 0, 0, iw, 1, x0, 0, w, y0 + 1);
       if (y0 + h < ch) ctx.drawImage(img, 0, ih - 1, iw, 1, x0, y0 + h - 1, w, ch - y0 - h + 1);
       ctx.drawImage(img, x0, y0, w, h);
@@ -204,8 +206,9 @@
   };
   Seq.prototype.redraw = function () { this.grow(); this.drawn = -1; this.draw(); };
 
-  // a frame's wall and floor colors for screens taller than the frame: each of EB column groups of its top and bottom
-  // rows, as a median so a thin cable or a shadow edge never streaks, in an EB x EF strip whose alpha ramps to the edge
+  // a frame's wall and floor colors for screens taller than the frame, in EB x EF strips whose alpha ramps to the edge:
+  // the wall as the median of each of EB column groups of the top rows, the floor as one median of the bottom rows
+  // so the cable and the board's shadow never streak down the screen
   var EB = 32, EF = 16, ER = 6, FADE = 0.12;
   function edges(img) {
     if (img.edges !== undefined) return img.edges;
@@ -216,13 +219,14 @@
       var x = c.getContext('2d', { willReadFrequently: true });
       x.drawImage(img, 0, 0, iw, ER, 0, 0, iw, ER); x.drawImage(img, 0, ih - ER, iw, ER, 0, ER, iw, ER);
       var d = x.getImageData(0, 0, iw, ER * 2).data;
-      var strip = function (row0, down) {
+      var strip = function (row0, down, one) {
         var o = document.createElement('canvas'); o.width = EB; o.height = EF;
         var ox = o.getContext('2d'), od = ox.createImageData(EB, EF);
         for (var b = 0; b < EB; b++) {
-          var a = Math.floor(b * iw / EB), e = Math.floor((b + 1) * iw / EB), ch = [[], [], []];
+          var a = one ? 0 : Math.floor(b * iw / EB), e = one ? iw : Math.floor((b + 1) * iw / EB), ch = [[], [], []];
           for (var r = row0; r < row0 + ER; r++) for (var px = a; px < e; px++) { var k = (r * iw + px) * 4; ch[0].push(d[k]); ch[1].push(d[k + 1]); ch[2].push(d[k + 2]); }
           var med = ch.map(function (v) { v.sort(function (p, q) { return p - q; }); return v[v.length >> 1]; });
+          o.rgb = 'rgb(' + med.join(',') + ')';
           for (var y = 0; y < EF; y++) {
             var i = (y * EB + b) * 4, t = down ? y / (EF - 1) : 1 - y / (EF - 1);
             od.data[i] = med[0]; od.data[i + 1] = med[1]; od.data[i + 2] = med[2];
@@ -231,7 +235,8 @@
         }
         ox.putImageData(od, 0, 0); return o;
       };
-      img.edges = { top: strip(0, false), bot: strip(ER, true) };
+      var bot = strip(ER, true, true);
+      img.edges = { top: strip(0, false), bot: bot, floor: bot.rgb };
     } catch (e) { /* keep the stretched rows */ }
     return img.edges;
   }
