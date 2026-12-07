@@ -2190,7 +2190,7 @@
         "black": "seq-hero-black",
         "white": "seq-hero-white"
       },
-      "src": "6b9a123ab4e25caf"
+      "src": "451c738130e9f837"
     },
     "hero-orange": {
       "dir": "seq-hero-orange",
@@ -2204,7 +2204,7 @@
         1600
       ],
       "poster": "poster.webp",
-      "src": "521c76fa013e8f87"
+      "src": "d4cbf2c17455ff9f"
     },
     "hero-black": {
       "dir": "seq-hero-black",
@@ -2218,7 +2218,7 @@
         1600
       ],
       "poster": "poster.webp",
-      "src": "f9269e6c634292c9"
+      "src": "b453ade8eba246f9"
     },
     "hero-white": {
       "dir": "seq-hero-white",
@@ -2232,10 +2232,10 @@
         1600
       ],
       "poster": "poster.webp",
-      "src": "b547256b6a04c762"
+      "src": "8adc035e4cb02e56"
     }
   },
   "stills": {
-    "bottom-cable": "bdb11b1b89c9b1cc"
+    "bottom-cable": "4b1454687009520b"
   }
 }
