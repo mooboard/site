@@ -24,4 +24,4 @@
 
 <br>
 
-<sub>© 2026 mooboard co. Fonts and scripts keep their own licenses. More in <a href="docs/notes.md">notes</a>.</sub>
+<sub>© 2026 mooboard. Fonts and scripts keep their own licenses. More in <a href="docs/notes.md">notes</a>.</sub>
