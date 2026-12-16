@@ -8,6 +8,8 @@ for ext in mp3 m4a m4p m4b aac wav aif aiff caf flac ogg oga opus wma mka mp4 we
   set -- "$@" ":(icase)*.$ext"
 done
 bad=$(git -C "$top" ls-files -- "$@") || exit 1
+# silent guide clips are allowed (owner, Dec 16)
+bad=$(printf '%s\n' "$bad" | grep -Ev '^guide/img/.*\.mp4$')
 if [ -n "$bad" ]; then
   echo "These files must not be in git:"; printf '%s\n' "$bad"; exit 1
 fi
