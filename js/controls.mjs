@@ -11,6 +11,7 @@ export const TEXT = {
   prevScreen: 'Back a screen', nextScreen: 'Next screen', held: 'Holding this screen', moving: 'Screens moving again',
   home: 'Back to the clock', wheel: 'Scrolling screens',
   reset: 'Restarting',
+  dimmed: 'Dimmed', bright: 'Bright again',
   label: {
     prev: 'Back', play: 'Play or pause', next: 'Next', boot: 'Home', wheel: 'Scroll wheel',
     reset: 'Restart',
@@ -71,7 +72,7 @@ const SOUND = {
 };
 
 export async function start(o) {
-  const { stage, canvas, board, caption, viewBtns, reduced, frame } = o;
+  const { stage, canvas, board, caption, viewBtns, reduced, frame, bubbles = [] } = o;
   const M = () => window.MooMusic;
   const music = () => { const m = M(); return !!(m && m.ready && m.ready() && m.playing()); };
   let held = false, mine = false, capTimer = 0;
@@ -106,6 +107,18 @@ export async function start(o) {
       setTimeout(() => { board.el.classList.remove('off'); board.go('mark'); setTimeout(() => board.go('time'), 1800); }, 650);
     },
   };
+
+  // the spoken lines, tapped
+  for (const b of bubbles) {
+    const what = b.dataset.say;
+    // loads its frames early
+    if (what !== 'dim' && !board.scenes[what]) board.scenes[what] = window.MooBoard.scenes[what](board);
+    b.addEventListener('click', () => {
+      SOUND.click();
+      if (what === 'dim') { say(board.el.classList.toggle('dim') ? TEXT.dimmed : TEXT.bright); return; }
+      board.go(what); say(board.scenes[what].label);
+    });
+  }
 
   // the tap targets, one per control
   const hots = [];

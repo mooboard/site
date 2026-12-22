@@ -700,7 +700,7 @@
       import(new URL('js/controls.mjs', document.baseURI).href).then(function (m) {
         return m.start({
           stage: $('.ctl-stage', sec), canvas: $('.ctl-canvas', sec), board: board, caption: $('.ctl-caption', sec),
-          viewBtns: $$('.ctl-view', sec), reduced: REDUCED, frame: $('#ctl-bezel').dataset.frame
+          viewBtns: $$('.ctl-view', sec), bubbles: $$('.bubble', sec), reduced: REDUCED, frame: $('#ctl-bezel').dataset.frame
         });
       }).then(function (c) { controls = c; }).catch(function (e) { if (window.console) console.warn('controls:', e && e.message); });
     }
