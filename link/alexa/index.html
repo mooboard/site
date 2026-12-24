@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- mooboard.co/link/alexa + where Amazon sends a browser after Connect Alexa + the web app finishes it -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>mooboard</title>
+<script>
+/* the answer goes on unchanged + never kept or sent anywhere else */
+location.replace('https://web.mooboard.co/link/alexa'+location.search);
+</script>
+<link rel="icon" href="/brand/mark-teal.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* the site's nunito and colors + light or dark as the phone is set */
+@font-face{font-family:'Nunito';font-style:normal;font-weight:400 900;font-display:swap;src:url(/fonts/nunito.woff2) format('woff2')}
+:root{color-scheme:light dark;--bg:#E9FBF7;--ink:#0E1A22;--dim:#56676B}
+@media (prefers-color-scheme:dark){:root{--bg:#0E1A22;--ink:#FFFFFF;--dim:#A9BDB8}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:32px 20px;background:var(--bg);color:var(--ink);text-align:center;font:600 17px/1.5 'Nunito',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+main{width:100%;max-width:420px}
+.cow{display:block;width:128px;height:auto;margin:0 auto 24px}
+h1{margin:0 0 10px;font-size:1.6rem;line-height:1.2;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+p{margin:0;color:var(--dim);text-wrap:balance}
+.back{display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin-top:24px;padding:0 26px;border-radius:999px;background:#77EDD7;color:#0E1A22;font-weight:800;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<img class="cow" src="/brand/mark-teal.svg" alt="mooboard">
+<h1>Connecting Alexa</h1>
+<p>The web app is opening to finish.</p>
+<noscript><p>This step needs JavaScript. You can also connect Alexa from the mooboard app.</p></noscript>
+<a class="back" href="https://web.mooboard.co/">Open the web app</a>
+</main>
+</body>
+</html>

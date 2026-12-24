@@ -5,7 +5,7 @@ plus the ES module `js/viewer.mjs` for the 3D viewer), `fonts/`, `renders/`, `as
 `privacy/` and `support/` pages. `hi/index.html` and `404.html` are the same page, served at `/hi` and at every
 unknown path: it finds the boards on the phone's network and opens one. `portal/` is the everyday way in. It opens the
 only board on the phone's network or lists them with the last one opened on top. It installs as an app. A board's
-`/portal/<code>` link opens that board. Both run `js/finder.js` and `css/finder.css`. The old `/start/` and `/hi/buttons/` addresses land on the finder: a `/start/?u=<code>` sticker link opens that board. GitHub Pages serves the repository as it is, at the domain in `CNAME`.
+`/portal/<code>` link opens that board. Both run `js/finder.js` and `css/finder.css`. `start/index.html` sends on to the guide's getting started page with its query (the app's tour and Help open it), and a `/start/?u=<code>` sticker link opens that board. `link/alexa/index.html` hands Amazon's answer to web.mooboard.co. The old `/hi/buttons/` address lands on the finder. GitHub Pages serves the repository as it is, at the domain in `CNAME`.
 
 `fonts/tool/` is the font tool a board's web app imports when someone adds a font to the board (Settings > Display >
 Font): `fonttool.mjs` cuts the font down to the characters the board draws with HarfBuzz's subsetter
@@ -27,6 +27,7 @@ previews and lyrics and the weather come from other services, so those parts nee
 
     sh tools/check-no-music.sh       # no audio, video, lyric or subtitle file, and nothing from local-music/, is in git
     python3 tools/check-lyrics.py    # every line of the archived songs lights up on the board, music/radio.json adds up
+    node --test tools/links.test.mjs                      # /start and /link/alexa send people on
     node --test tools/hi.test.mjs tools/portal.test.mjs    # /hi, 404 and /portal (node 18 or later)
     node --test tools/fonttool.test.mjs    # fonts/tool, the font tool a board's web app imports
 
