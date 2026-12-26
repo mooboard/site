@@ -320,3 +320,6 @@
   .band .offer .clock { margin-top: clamp(8px, 1.6svh, 22px); }
   .band .offer .small { margin-top: clamp(6px, 1.2svh, 16px); font-size: 13px; }
 }
+
+/* the line under the name keeps to two lines, on small phones too */
+.band.shop-hero > h1 + p:not(.tag):not(.frame-name) { max-width: none; white-space: nowrap; font-size: clamp(14px, 4.7vw, 30px); }
