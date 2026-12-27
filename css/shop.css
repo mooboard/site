@@ -302,6 +302,26 @@
 .rp-row .btn.ghost { background: rgba(255, 255, 255, .1); color: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, .25) inset; }
 @media (prefers-reduced-motion: reduce) { .ref-pop[open] { animation: none; } }
 
+/* the waitlist, in a panel for someone still deciding */
+.wl-form { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 20px auto 0; }
+.wl-form .wl-email { min-width: 0; height: 54px; padding: 0 20px; border: 2px solid rgba(255, 255, 255, .25); border-radius: 999px; background: rgba(255, 255, 255, .08); color: #fff; font: 700 17px var(--body); }
+.wl-form .wl-email::placeholder { color: rgba(255, 255, 255, .55); }
+.wl-form .wl-email:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 4px rgba(119, 237, 215, .3); }
+.wl-form .btn { height: 54px; justify-content: center; }
+.wl-form .btn:disabled { opacity: .65; cursor: default; transform: none; }
+.wl-form .wl-msg { flex-basis: 100%; max-width: none; margin: 4px 0 0; font: 800 17px/1.4 var(--body); color: var(--teal); }
+.wl-form .wl-msg:empty { display: none; }
+.wl-form.done .wl-email, .wl-form.done .btn { display: none; }
+.wl-pop .wl-note { margin: 12px auto 0; max-width: none; font: 700 14px/1.45 var(--body); color: rgba(255, 255, 255, .6); }
+.wl-pop h2:focus { outline: none; }
+.wl-pop #wp-p { margin: 12px auto 0; max-width: 30ch; font: 500 18px/1.45 var(--display); color: rgba(255, 255, 255, .8); text-wrap: balance; }
+.wl-form .wl-email, .wl-form .btn { flex: 1 1 100%; }
+.wl-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 14px 0 -10px; }
+.wl-row button { min-height: 44px; padding: 0 10px; white-space: nowrap; border: 0; background: none; color: rgba(255, 255, 255, .75); font: 800 16px var(--body); cursor: pointer; }
+.wl-row #wp-res { color: var(--teal); }
+.wl-row button:hover { color: #fff; }
+.wl-row button:focus-visible { outline: 3px solid var(--teal); outline-offset: -4px; border-radius: 999px; }
+
 /* phones: the whole hero fits the first screen */
 @media (max-width: 699px) {
   .band.shop-hero { padding-top: clamp(10px, 2.4svh, 32px); padding-bottom: clamp(14px, 3svh, 40px); }

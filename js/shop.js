@@ -18,6 +18,9 @@
     waitlist: 'Join the waitlist',
     waitlistShort: 'Waitlist',
     going: 'Opening checkout',
+    listed: 'You’re on the list. moo.',
+    badEmail: 'That email looks off.',
+    notSent: 'Could not send. Try again in a moment.',
     refSaved: 'Your friend’s $10 off is saved for when your board is ready.',
     errors: {
       'sold-out': 'That color just sold out. Pick another one.',
@@ -138,6 +141,53 @@
     });
   }
   if (picks.length) showPick(picks.filter(function (i) { return i.checked; })[0]);
+
+  // the waitlist panel, for someone still deciding. The same list as the home page's
+  (function () {
+    var pop = $('#wl-pop'), f = pop && $('.wl-form', pop), SEEN = 'moo-wl-pop', off = false;
+    if (!form || !f || typeof pop.showModal !== 'function') return;
+    var input = $('.wl-email', f), btn = $('.btn', f), out = $('.wl-msg', f);
+    var flag = function (v) {
+      try { if (v) localStorage.setItem(SEEN, v); return localStorage.getItem(SEEN); } catch (e) { return null; }
+    };
+    btn.disabled = false;   // off in the page until this can send
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = input.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { out.textContent = WORDS.badEmail; input.focus(); return; }
+      btn.disabled = true; out.textContent = '';
+      fetch(API + '/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, hp: $('[name="hp"]', f).value }) })
+        .then(function (r) { if (!r.ok) throw new Error('bad'); })
+        .then(function () { flag('joined'); f.reset(); f.classList.add('done'); out.textContent = WORDS.listed; }, function () { out.textContent = WORDS.notSent; })
+        .then(function () { btn.disabled = false; });
+    });
+    $('#wp-res').addEventListener('click', function () { pop.close(); form.scrollIntoView({ block: 'center' }); go.focus({ preventScroll: true }); });
+    pop.addEventListener('click', function (e) {
+      var r = pop.getBoundingClientRect();
+      if (e.target.closest('[data-close]') || (e.target === pop && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom))) pop.close();
+    });
+
+    // once per person, and never over a friend's note or an error
+    if (flag() || q.get('error') || $('#res-ref').value) return;
+    var open = function () { if (off) return; off = true; flag('seen'); pop.showModal(); };
+    form.addEventListener('submit', function () { off = true; });
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      // a mouse on its way to the tabs
+      var from = Date.now();
+      document.addEventListener('mouseout', function (e) { if (!e.relatedTarget && e.clientY <= 0 && Date.now() - from >= 2000) open(); });
+      return;
+    }
+    // phones never say when a page is closing: 12 seconds in view, then a 2 second pause. Picking a color means shopping, so not then
+    var seen = 0, moved = 0;
+    picks.forEach(function (i) { i.addEventListener('change', function () { off = true; }); });
+    ['scroll', 'touchstart', 'touchmove'].forEach(function (ev) { window.addEventListener(ev, function () { moved = Date.now(); }, { passive: true }); });
+    var tick = setInterval(function () {
+      if (off) { clearInterval(tick); return; }
+      if (document.hidden) return;
+      seen += 500;
+      if (seen >= 12000 && Date.now() - moved >= 2000) open();
+    }, 500);
+  })();
 
   // reviews, hidden until there is one
   var FRAMES = { midnight: 'Midnight', mintglow: 'Mint Glow', moonlight: 'Moonlight', sunset: 'Sunset' };
