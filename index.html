@@ -307,6 +307,23 @@ if (/[?&]debug/.test(location.search)) { window.__err = []; addEventListener('er
   <p class="legal">&copy; 2026 mooboard</p>
 </footer>
 
+<dialog class="dc-pop" id="dc-pop" aria-labelledby="dc-h" aria-describedby="dc-p">
+  <h2 id="dc-h" tabindex="-1" autofocus>Still deciding?</h2>
+  <p class="dc-p" id="dc-p">Get exclusive offers and launch news in your email.</p>
+  <form class="dc-form" id="dc-form" novalidate>
+    <input class="sr" type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="sr" for="dc-email">Email</label>
+    <input class="dc-email" id="dc-email" type="email" inputmode="email" autocomplete="email" placeholder="cows@mooboard.co" required>
+    <button class="btn" type="submit" disabled>Join the waitlist</button>
+    <p class="dc-msg" id="dc-msg" role="status" aria-live="polite"></p>
+  </form>
+  <p class="dc-note">We will only email you about mooboard.</p>
+  <div class="dc-row">
+    <button type="button" data-close>Keep looking</button>
+    <a href="shop/">Reserve now</a>
+  </div>
+</dialog>
+
 <div class="moo-pop" id="moo-pop" aria-hidden="true">moo</div>
 
 <div class="player" id="player" role="group" aria-label="Music">

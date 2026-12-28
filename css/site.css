@@ -686,4 +686,27 @@ body:has(.nav.hide) .vip-bar { transform: translateY(-100%); }
 .vp-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .vp-x:hover { background: rgba(255, 255, 255, .16); }
 @media (max-width: 760px) { .vip-pop .perks { grid-template-columns: 1fr 1fr; } .vip-pop .perks li { padding: 16px 14px; } }
+/* still deciding: the same panel as the shop's, for someone looking around (css/shop.css has its twin, .wl-pop) */
+.dc-pop { width: min(440px, calc(100vw - 32px)); margin: auto; padding: 30px 26px 26px; border: 0; border-radius: 26px; background: var(--ink); color: #fff; text-align: center; box-shadow: 0 0 0 1px rgba(119, 237, 215, .3), 0 30px 80px -20px rgba(0, 0, 0, .7), 0 0 90px -20px rgba(119, 237, 215, .5); }
+.dc-pop::backdrop { background: rgba(5, 10, 14, .72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.dc-pop[open] { animation: vp-in .4s var(--ease); }
+.dc-pop h2 { margin: 16px 0 0; font-size: clamp(32px, 7vw, 42px); line-height: 1.05; color: var(--teal); }
+.dc-pop h2:focus { outline: none; }
+.dc-p { margin: 12px auto 0; max-width: 30ch; font: 500 18px/1.45 var(--display); color: rgba(255, 255, 255, .8); text-wrap: balance; }
+.dc-form { display: grid; gap: 10px; margin: 20px 0 0; }
+.dc-form .dc-email { width: 100%; min-width: 0; height: 54px; padding: 0 20px; box-sizing: border-box; border: 2px solid rgba(255, 255, 255, .25); border-radius: 999px; background: rgba(255, 255, 255, .08); color: #fff; font: 700 17px var(--body); }
+.dc-form .dc-email::placeholder { color: rgba(255, 255, 255, .55); }
+.dc-form .dc-email:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 4px rgba(119, 237, 215, .3); }
+.dc-form .btn { width: 100%; height: 54px; justify-content: center; }
+.dc-form .btn:disabled { opacity: .65; cursor: default; transform: none; }
+.dc-msg { margin: 4px 0 0; font: 800 17px/1.4 var(--body); color: var(--teal); }
+.dc-msg:empty { display: none; }
+.dc-form.done .dc-email, .dc-form.done .btn { display: none; }
+.dc-note { margin: 12px 0 0; font: 700 14px/1.45 var(--body); color: rgba(255, 255, 255, .6); }
+.dc-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 14px 0 -10px; }
+.dc-row button, .dc-row a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border: 0; background: none; color: rgba(255, 255, 255, .75); font: 800 16px var(--body); white-space: nowrap; text-decoration: none; cursor: pointer; }
+.dc-row a { color: var(--teal); }
+.dc-row button:hover, .dc-row a:hover { color: #fff; }
+.dc-row button:focus-visible, .dc-row a:focus-visible { outline: 3px solid var(--teal); outline-offset: -4px; border-radius: 999px; }
+@media (prefers-reduced-motion: reduce) { .dc-pop[open] { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .vip-pop[open] { animation: none; } .vip-bar { transition: none; } }

@@ -673,12 +673,56 @@
     var send = fetch('https://api.mooboard.co/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, hp: hp ? hp.value : '' }) })
       .then(function (r) { if (!r.ok) throw new Error(r.status === 429 ? 'rate' : 'bad'); return 'sent'; });
     busy(send).then(function (how) {
-      if (how === 'sent') { form.classList.add('done'); form.reset(); msg.textContent = "You're on the list. moo."; vipPop(); }
+      if (how === 'sent') { form.classList.add('done'); form.reset(); msg.textContent = "You're on the list. moo."; try { localStorage.setItem('moo-wl-pop', 'joined'); } catch (e) {} vipPop(); }
       else { form.classList.add('soon'); msg.textContent = 'Coming soon. The list opens any day now.'; }
       boards.wl.moo(); happy(btn);
     }, function () { msg.textContent = 'Could not send. Try again in a moment.'; })
       .then(function () { btn.disabled = false; });
   });
+
+  /* ---------- still deciding: the shop's waitlist panel (js/shop.js), here too. Once per person on either page ---------- */
+  (function () {
+    var dp = $('#dc-pop'), f = $('#dc-form'), SEEN = 'moo-wl-pop', off = false;
+    if (!dp || !f || typeof dp.showModal !== 'function') return;
+    var input = $('#dc-email'), go = $('.btn', f), out = $('#dc-msg');
+    function flag(v) { try { if (v) localStorage.setItem(SEEN, v); return localStorage.getItem(SEEN); } catch (e) { return null; } }
+    go.disabled = false;   // off in the page until this can send
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = input.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { out.textContent = 'That email looks off.'; input.focus(); return; }
+      go.disabled = true; out.textContent = '';
+      fetch('https://api.mooboard.co/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, hp: f.querySelector('[name="hp"]').value }) })
+        .then(function (r) { if (!r.ok) throw new Error('bad'); })
+        .then(function () { flag('joined'); f.reset(); f.classList.add('done'); out.textContent = 'You\u2019re on the list. moo.'; }, function () { out.textContent = 'Could not send. Try again in a moment.'; })
+        .then(function () { go.disabled = false; });
+    });
+    dp.addEventListener('click', function (e) {
+      var r = dp.getBoundingClientRect();
+      if (e.target.closest('[data-close]') || (e.target === dp && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom))) dp.close();
+    });
+    if (flag()) return;
+    // someone on their way to the list or the shop is left alone
+    document.addEventListener('click', function (e) { if (e.target.closest('a[href="#waitlist"], a[href^="shop"], a[href^="/shop"]')) off = true; });
+    form.addEventListener('focusin', function () { off = true; });
+    form.addEventListener('submit', function () { off = true; });
+    function open() { if (off || $('dialog[open]')) return; off = true; flag('seen'); dp.showModal(); }
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      // a mouse on its way to the tabs
+      var from = Date.now();
+      document.addEventListener('mouseout', function (e) { if (!e.relatedTarget && e.clientY <= 0 && Date.now() - from >= 2000) open(); });
+      return;
+    }
+    // phones never say when a page is closing: 12 seconds in view, then 2 seconds with no scrolling or tapping
+    var seen = 0, moved = 0;
+    ['scroll', 'touchstart', 'touchmove', 'touchend'].forEach(function (ev) { window.addEventListener(ev, function () { moved = Date.now(); }, { passive: true }); });
+    var tick = setInterval(function () {
+      if (off) { clearInterval(tick); return; }
+      if (document.hidden) return;
+      seen += 500;
+      if (seen >= 12000 && Date.now() - moved >= 2000) open();
+    }, 500);
+  })();
 
   /* ---------- render stills (used until the scroll sequences exist) ---------- */
   $$('.stills').forEach(function (st) {
